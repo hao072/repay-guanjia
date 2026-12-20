@@ -15,7 +15,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Download published page
-        run: curl -fsSL "https://aka.doubaocdn.com/s/YarlIjQKVA" -o index.html
+        run: curl -fsSL "https://aka.doubaocdn.com/s/uy4QNaX9lB" -o index.html
       - name: Commit index.html
         run: |
           git config user.name "github-actions[bot]"
