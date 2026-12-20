@@ -1,0 +1,1191 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#edf4fc">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>还款管家</title>
+<style>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{background:#edf4fc;color:#0f2338;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh;overflow-x:hidden}
+body:before,body:after{content:"";position:fixed;z-index:0;border-radius:50%;pointer-events:none;filter:blur(46px)}
+body:before{width:300px;height:300px;left:-110px;top:-130px;background:radial-gradient(circle,rgba(96,182,255,.8),rgba(96,182,255,0) 70%)}
+body:after{width:330px;height:330px;right:-140px;top:150px;background:radial-gradient(circle,rgba(112,232,200,.72),rgba(112,232,200,0) 70%)}
+.wrap{position:relative;z-index:1;max-width:600px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 18px) 16px calc(env(safe-area-inset-bottom) + 28px)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:34px;height:34px;flex:0 0 auto;border-radius:12px;background:linear-gradient(140deg,#2b8cff,#22c3a6);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:15px;box-shadow:0 12px 24px -12px rgba(43,140,255,.95)}
+.brand b{font-size:15.5px;letter-spacing:.2px;color:#0f2338}
+.brand b .ver{font-style:normal;font-size:10px;font-weight:600;letter-spacing:.2px;color:#4a86c8;background:rgba(255,255,255,.72);border:1px solid rgba(43,140,255,.2);padding:2px 6px;border-radius:6px;margin-left:6px;vertical-align:2px}
+.brand span{display:block;font-size:10.5px;color:#8098ad;letter-spacing:.3px;margin-top:2px}
+.pill{font-size:10.5px;color:#158b74;background:rgba(255,255,255,.85);border:1px solid rgba(34,195,166,.32);padding:5px 11px;border-radius:999px;backdrop-filter:blur(10px);white-space:nowrap}
+.page-title{font-size:12px;color:#8098ad;margin:2px 4px 12px;letter-spacing:.6px}
+.card{background:rgba(255,255,255,.8);border:1px solid rgba(255,255,255,.95);backdrop-filter:blur(18px);border-radius:22px;padding:16px;box-shadow:0 22px 46px -34px rgba(14,48,92,.75)}
+.card + .card{margin-top:12px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.quad{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.qcard{position:relative;overflow:hidden;background:linear-gradient(158deg,rgba(255,255,255,.98),rgba(243,250,255,.86));border:1px solid #fff;border-radius:20px;padding:15px 14px 14px;box-shadow:0 20px 40px -32px rgba(14,48,92,.8)}
+.qcard:before{content:"";position:absolute;left:16px;top:0;width:28px;height:3px;border-radius:0 0 4px 4px;background:linear-gradient(90deg,#2b8cff,#22c3a6)}
+.qcard span{display:block;font-size:11px;color:#8199ae;margin:2px 0 7px;letter-spacing:.3px}
+.qcard b{display:block;font-size:20px;font-weight:800;letter-spacing:-.7px;color:#0f2338;font-variant-numeric:tabular-nums;line-height:1.1}
+.qcard b.sm{font-size:17.5px}
+.qcard i{display:block;font-style:normal;font-size:10.5px;color:#9db0c3;margin-top:5px}
+.sec{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:22px 4px 12px}
+.sec h2{font-size:14.5px;margin:0;font-weight:700;color:#0f2338;letter-spacing:.2px}
+.sec em{font-style:normal;font-size:11px;color:#9db0c3;text-align:right}
+.prog-head{font-size:14.5px;font-weight:700;color:#0f2338}
+.prog-head em{font-style:normal;font-size:11px;color:#9db0c3;font-weight:400;margin-left:6px}
+.ring-wrap{display:flex;justify-content:center;margin:18px 0 10px}
+.ring{width:172px;height:172px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#e9f1f9;box-shadow:0 18px 34px -26px rgba(20,74,145,.85)}
+.ring-in{width:132px;height:132px;border-radius:50%;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:inset 0 0 0 1px rgba(230,240,250,.9)}
+.ring-in b{font-size:30px;font-weight:800;color:#1a5cbb;letter-spacing:-.9px;font-variant-numeric:tabular-nums}
+.ring-in span{font-size:10.5px;color:#9db0c3;margin-top:3px;letter-spacing:.3px}
+.prog-amt{font-size:22px;font-weight:800;color:#0f2338;font-variant-numeric:tabular-nums;letter-spacing:-.5px;text-align:center}
+.prog-amt i{font-style:normal;font-size:14px;color:#8ba0b6;font-weight:600}
+.prog-sub{font-size:11.5px;color:#9db0c3;margin-top:5px;text-align:center}
+.pg-bar{height:8px;border-radius:99px;background:#e8f0f9;margin:16px 0 14px;overflow:hidden;box-shadow:inset 0 1px 2px rgba(16,52,96,.06)}
+.pg-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#7dbdec,#5aa9e6);box-shadow:0 2px 8px rgba(90,169,230,.45)}
+.kpi1{background:rgba(247,251,255,.92);border:1px solid #eef5fc;border-radius:16px;padding:13px 14px 12px;margin-top:16px;display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.kpi1 span{font-size:10.5px;color:#7f96ad;letter-spacing:.3px}
+.kpi1 b{font-size:21px;font-weight:800;letter-spacing:-.8px;color:#0f2338;font-variant-numeric:tabular-nums}
+.kpi1 i{font-style:normal;font-size:10px;color:#9db0c3}
+.nextline.sub{color:#9db0c3;border-top-style:solid;border-top-color:#f4f8fd}
+.nextline.sub b{color:#4a5f75;font-weight:600}
+.kpi2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.kpi2 > div{background:rgba(247,251,255,.92);border:1px solid #eef5fc;border-radius:16px;padding:13px 13px 12px}
+.kpi2 span{display:block;font-size:10.5px;color:#7f96ad;margin-bottom:7px;letter-spacing:.3px}
+.kpi2 b{display:block;font-size:20px;font-weight:800;letter-spacing:-.7px;color:#0f2338;font-variant-numeric:tabular-nums;line-height:1.1}
+.kpi2 i{display:block;font-style:normal;font-size:10px;color:#9db0c3;margin-top:6px;line-height:1.4}
+.pg-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.pg-stats span{display:block;font-size:10.5px;color:#9db0c3;margin-bottom:3px}
+.pg-stats b{font-size:13px;color:#0f2338;font-variant-numeric:tabular-nums;font-weight:700}
+.mrow{display:flex;align-items:center;gap:9px;padding:12px 0;border-top:1px solid rgba(232,240,249,.9)}
+.mrow:first-child{border-top:none}
+.mrow .md{width:auto;min-width:52px;white-space:nowrap;flex:0 0 auto;font-size:11.5px;color:#8098ad;font-variant-numeric:tabular-nums}
+.mdot{width:8px;height:8px;border-radius:3px;flex:0 0 auto}
+.mrow .bk{font-size:12px;color:#0f2338;font-weight:600}
+.chip{font-size:10px;padding:3px 9px;border-radius:99px;background:#e6f7f1;color:#128a72}
+.chip.wait{background:#fff2e2;color:#c9761a}
+.chip.late{background:#fdece8;color:#c9503f}
+.mrow .ma{margin-left:auto;font-size:13.5px;font-weight:700;color:#0f2338;font-variant-numeric:tabular-nums}
+.mrow .btn.tiny{margin-left:2px}
+.tlegend{display:flex;gap:14px;margin-top:4px;font-size:10.5px;color:#9fb3c6;flex-wrap:wrap}
+.tlegend span{display:flex;align-items:center;gap:5px}
+.lg-line{width:14px;height:3px;border-radius:9px;background:#2f74d8}
+.lg-dot{width:7px;height:7px;border-radius:50%;background:#fff;border:1.6px solid #2f74d8}
+.lg-dot.up{border-color:#e0913a}
+.lg-dot.down{border-color:#2fae95}
+.lg-today{width:0;height:10px;border-left:1.5px dashed #f0a24b}
+.tnodes{margin-top:14px;border-top:1px solid rgba(232,240,249,.9);padding-top:4px}
+.tnode{display:flex;align-items:center;gap:8px;padding:9px 0;font-size:11.5px;color:#6a7f94}
+.tnode i{width:7px;height:7px;border-radius:50%;flex:0 0 auto}
+.tnode b{font-weight:600;color:#0f2338;font-size:11.5px;font-variant-numeric:tabular-nums}
+.tnode span.amt2{margin-left:auto;font-variant-numeric:tabular-nums;color:#0f2338;font-weight:700}
+.bankscroll{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.bank-card{position:relative;overflow:hidden;background:rgba(255,255,255,.92);border:1px solid #fff;border-radius:20px;padding:15px;box-shadow:0 20px 42px -32px rgba(14,48,92,.8)}
+.bank-card.slim{cursor:pointer;transition:transform .14s ease,box-shadow .14s ease}
+.bank-card.slim:active{transform:scale(.982);box-shadow:0 10px 24px -20px rgba(14,48,92,.9)}
+.bc-name{font-size:12.5px;color:#7b91a6;font-weight:500;letter-spacing:.2px}
+.bc-amt{font-size:23px;font-weight:800;letter-spacing:-.9px;margin-top:9px;line-height:1.05;font-variant-numeric:tabular-nums;color:#0f2338}
+.bc-label{font-size:11px;color:#9db0c3;margin-top:6px}
+.bc-bar{height:6px;border-radius:99px;background:#eaf1f9;margin:13px 0 11px;overflow:hidden}
+.bc-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#2b8cff,#22c3a6)}
+.bc-meta{font-size:10.5px;color:#8098ad;line-height:1.75}
+.bc-go{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:11px;padding-top:10px;border-top:1px solid #eff5fb;font-size:11px;color:#2b8cff;font-weight:600}
+.bc-go span{color:#a9bccd;font-weight:400}
+.filters{display:flex;gap:9px;margin-bottom:12px;overflow-x:auto;padding:2px}
+#cardFilters{flex-wrap:wrap;overflow:visible;gap:8px;row-gap:8px}
+#cardFilters .fchip{padding:8px 14px;font-size:11.5px}
+.fchip{flex:0 0 auto;font-size:12px;padding:9px 17px;border-radius:99px;background:rgba(255,255,255,.9);color:#7b91a6;cursor:pointer;border:1px solid #fff;font-family:inherit;box-shadow:0 14px 28px -24px rgba(14,48,92,.9)}
+.fchip i{font-style:normal;font-size:10px;margin-left:4px;color:#a9bccd;font-variant-numeric:tabular-nums}
+.fchip.on i{color:rgba(255,255,255,.88)}
+.fchip.on{background:linear-gradient(135deg,#2b8cff,#22c3a6);color:#fff;border-color:transparent;box-shadow:0 14px 26px -14px rgba(43,140,255,.95);font-weight:600}
+.row{display:flex;align-items:center;gap:10px;padding:13px 0;border-top:1px solid rgba(232,240,249,.9)}
+.row:first-child{border-top:none}
+.row .dot{width:6px;height:6px;border-radius:99px;background:#2b8cff;flex:0 0 auto}
+.row .dot.ok{background:#cfdae4}
+.row .rmain{flex:1;min-width:0}
+.row .rmain b{font-size:12.5px;font-weight:600;display:block;color:#0f2338}
+.row .rmain span{font-size:11px;color:#9db0c3}
+.amt{font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;color:#0f2338}
+.amt.warn{color:#d98324}
+.empty{padding:26px 0;text-align:center;color:#b6c6d4;font-size:12px}
+.btn{border:none;border-radius:11px;padding:7px 15px;font-size:12px;font-weight:600;background:linear-gradient(135deg,#2b8cff,#22c3a6);color:#fff;cursor:pointer;font-family:inherit;box-shadow:0 10px 20px -12px rgba(43,140,255,.95)}
+.btn.ghost{background:#f0f5fa;color:#7c8fa3;box-shadow:none}
+.btn.tiny{padding:5px 11px;font-size:11px;border-radius:9px;flex:0 0 auto}
+.mine-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 0;border-top:1px solid rgba(232,240,249,.9);font-size:13px;color:#0f2338}
+.mine-item:first-child{border-top:none}
+.mine-item span{color:#3c5164}
+.mine-item em{font-style:normal;font-size:11.5px;color:#9db0c3;text-align:right}
+.ghost-btn{border:1px solid #e5eef8;background:#f6fafd;color:#3c5164;border-radius:12px;padding:9px 15px;font-size:12.5px;cursor:pointer;font-family:inherit}
+.ghost-btn.danger{color:#cf5647;border-color:#f7e2dd;background:#fdf4f2}
+.set-row{display:flex;align-items:center;gap:12px;padding:14px 0;border-top:1px solid rgba(232,240,249,.9);cursor:pointer}
+.set-row:first-child{border-top:none}
+.set-main{flex:1;min-width:0}
+.set-main b{display:block;font-size:13px;color:#0f2338;font-weight:600}
+.set-main span{font-size:11px;color:#9db0c3}
+.set-val{font-size:12.5px;color:#3c5164;font-variant-numeric:tabular-nums;text-align:right}
+.set-val i{display:block;font-style:normal;font-size:10.5px;color:#b6c6d4;margin-top:2px}
+.chev{color:#cfdbe7;font-size:15px;margin-left:2px}
+.back{display:inline-flex;align-items:center;gap:5px;border:1px solid #fff;background:rgba(255,255,255,.9);color:#3c5164;font-size:12.5px;padding:8px 15px;border-radius:99px;box-shadow:0 14px 28px -26px rgba(14,48,92,.95);margin-bottom:12px;cursor:pointer;font-family:inherit}
+.bk-hero{border-radius:24px;padding:20px 18px 18px;background:linear-gradient(135deg,#2b8cff 0%,#22c3a6 100%);color:#fff;box-shadow:0 24px 48px -22px rgba(43,140,255,.9);position:relative;overflow:hidden}
+.bk-hero:after{content:"";position:absolute;right:-46px;top:-56px;width:150px;height:150px;border-radius:50%;background:rgba(255,255,255,.16)}
+.bk-hero:before{content:"";position:absolute;left:-30px;bottom:-70px;width:130px;height:130px;border-radius:50%;background:rgba(255,255,255,.1)}
+.bk-hero .t{position:relative;font-size:12px;color:rgba(255,255,255,.88)}
+.bk-hero .v{position:relative;font-size:32px;font-weight:800;letter-spacing:-1.1px;margin:10px 0 2px;font-variant-numeric:tabular-nums}
+.bk-hero .h-bar{position:relative;height:6px;border-radius:99px;background:rgba(255,255,255,.3);margin:15px 0 9px;overflow:hidden}
+.bk-hero .h-bar i{display:block;height:100%;border-radius:99px;background:#fff}
+.bk-hero .h-legend{position:relative;display:flex;justify-content:space-between;gap:10px;font-size:11px;color:rgba(255,255,255,.92)}
+.bk-hero .g2{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:15px}
+.bk-hero .g2 div{background:rgba(255,255,255,.18);border-radius:14px;padding:10px 11px}
+.bk-hero .g2 span{display:block;font-size:10px;color:rgba(255,255,255,.82);margin-bottom:3px}
+.bk-hero .g2 b{font-size:12.5px;color:#fff;font-variant-numeric:tabular-nums}
+.bk-hero .hero-edit{position:relative;margin-top:13px;width:100%;border:1px solid rgba(255,255,255,.5);background:rgba(255,255,255,.16);color:#fff;font-size:12.5px;font-weight:600;padding:11px 0;border-radius:14px;cursor:pointer;font-family:inherit;letter-spacing:.4px}
+.bk-hero .hero-edit:active{background:rgba(255,255,255,.28)}
+.bkrow{display:flex;align-items:center;gap:10px;padding:12px 0;border-top:1px solid rgba(232,240,249,.9)}
+.bkrow:first-child{border-top:none}
+.bk-dot{width:6px;height:6px;border-radius:99px;background:#2b8cff;flex:0 0 auto}
+.bkrow.ok .bk-dot{background:#cfdae4}
+.bk-main{flex:1;min-width:0}
+.bk-main b{font-size:12.5px;font-weight:600;display:block;color:#0f2338}
+.bk-main span{font-size:11px;color:#9db0c3}
+.bk-r{display:flex;align-items:center;gap:9px}
+.bk-r b{font-size:13px;font-variant-numeric:tabular-nums;color:#0f2338}
+.bkrow.ok .bk-r b{color:#8ba0b6;font-weight:600}
+.mask{position:fixed;inset:0;background:rgba(15,35,56,.32);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:24px 16px;z-index:80;opacity:0;pointer-events:none;transition:opacity .2s}
+.mask.show{opacity:1;pointer-events:auto}
+.sheet{width:100%;max-width:380px;background:#fff;border-radius:26px;padding:22px 20px 18px;box-shadow:0 34px 70px -26px rgba(15,35,56,.55);transform:scale(.94);transition:transform .2s ease}
+.mask.show .sheet{transform:scale(1)}
+.sheet h3{margin:0 0 5px;font-size:17px;color:#0f2338}
+.sheet p.sub{margin:0 0 13px;font-size:12px;color:#8098ad;line-height:1.65}
+.kv{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 0;border-top:1px solid #f2f7fc;font-size:13px;color:#0f2338}
+.kv span{color:#8098ad}
+.kv b{font-variant-numeric:tabular-nums;color:#0f2338}
+.kv b.big{font-size:17px;color:#2b8cff}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:17px}
+.acts button{border:none;border-radius:14px;padding:13px 0;font-size:14px;font-weight:600;font-family:inherit;cursor:pointer}
+.acts .cancel{background:#f2f6fa;color:#3c5164}
+.acts .ok{background:linear-gradient(135deg,#2b8cff,#22c3a6);color:#fff;box-shadow:0 16px 28px -14px rgba(43,140,255,.95)}
+.acts .ok.danger{background:#f0765a}
+.fld{margin-top:13px}
+.fld label{display:block;font-size:11px;color:#8098ad;margin-bottom:7px}
+.fld input,.fld select{width:100%;border:1px solid #e6eef8;background:#f7fbfe;border-radius:13px;padding:12px 13px;font-size:15px;color:#0f2338;font-family:inherit;outline:none;-webkit-appearance:none;appearance:none}
+.fld input:focus,.fld select:focus{border-color:#8cc4ff;background:#fff;box-shadow:0 0 0 3px rgba(43,140,255,.13)}
+.fld-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.err{color:#cf5647;font-size:12px;margin-top:10px;display:none}
+.err.show{display:block}
+.toast{position:fixed;left:50%;bottom:34px;transform:translate(-50%,16px);background:rgba(15,35,56,.93);color:#fff;padding:10px 18px;border-radius:99px;font-size:12px;opacity:0;transition:.25s;pointer-events:none;z-index:90;box-shadow:0 16px 30px -18px rgba(0,0,0,.6)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.tabbar{position:sticky;top:0;z-index:40;margin:0 0 16px;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:rgba(255,255,255,.74);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.96);border-radius:999px;padding:6px;box-shadow:0 18px 36px -28px rgba(14,48,92,.9)}
+.tab{background:none;border:none;color:#8297ab;font-size:11px;display:flex;align-items:center;justify-content:center;gap:4px;padding:9px 0;cursor:pointer;font-family:inherit;border-radius:999px;transition:.18s ease}
+.tab svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.tab.on{color:#fff;background:linear-gradient(135deg,#2b8cff,#22c3a6);box-shadow:0 12px 22px -13px rgba(43,140,255,1);font-weight:600}
+/* v1.6 */
+.alert{display:flex;align-items:center;gap:10px;background:#fdeceb;border:1px solid #f7d7d2;border-radius:16px;padding:12px 14px;margin-bottom:12px;cursor:pointer}
+.alert .ai{width:20px;height:20px;flex:0 0 auto;border-radius:50%;background:#e5544a;color:#fff;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;font-style:normal}
+.alert .atxt{flex:1;min-width:0}
+.alert b{display:block;font-size:12.5px;color:#c0392b;font-weight:700}
+.alert span{display:block;font-size:11px;color:#c9695f;margin-top:2px;line-height:1.5}
+.alert em{font-style:normal;color:#e8a39c;font-size:15px}
+.yearbar{display:flex;align-items:center;gap:9px;margin:-2px 2px 12px}
+.yearbar > span{font-size:11px;color:#9db0c3}
+.yearsel{position:relative;display:inline-flex;align-items:center}
+.yearsel select{appearance:none;-webkit-appearance:none;border:1px solid #e6eef8;background:#fff;color:#3c5164;font-size:12px;font-family:inherit;padding:8px 32px 8px 14px;border-radius:999px;outline:none;box-shadow:0 8px 20px -18px rgba(28,72,120,.7)}
+.yearsel:after{content:"";position:absolute;right:13px;top:50%;width:6px;height:6px;border-right:1.6px solid #9db0c3;border-bottom:1.6px solid #9db0c3;transform:translateY(-70%) rotate(45deg);pointer-events:none}
+.tnode.past{opacity:.42}
+.listsum{margin:2px 4px 9px;font-size:11px;color:#8ba1b6;display:flex;justify-content:space-between;gap:8px}
+.listsum b{color:#0f2338;font-weight:700;font-variant-numeric:tabular-nums}
+.nextline.hot span{color:#2b79c2}
+.nextline em{margin-left:5px;font-style:normal;font-size:10.5px;color:#e08a2b}
+.more-paid{width:100%;margin-top:8px;border:1px dashed #dceafa;background:#f7fbfe;border-radius:12px;padding:9px;font-size:11px;color:#8ba1b6;font-family:inherit;cursor:pointer}
+.past-toggle{width:100%;margin-top:10px;border:1px dashed #dceafa;background:#f7fbfe;border-radius:12px;padding:9px 10px;font-size:11px;color:#8ba1b6;font-family:inherit;cursor:pointer}
+.past-toggle b{color:#3c8fd8;font-weight:700}
+.yearbtn{display:inline-flex;align-items:center;gap:8px;border:1px solid #e6eef8;background:#fff;color:#3c5164;font-size:12px;font-family:inherit;padding:8px 14px;border-radius:999px;box-shadow:0 8px 20px -18px rgba(28,72,120,.7);cursor:pointer;line-height:1.2}
+.yearbtn i{width:6px;height:6px;border-right:1.6px solid #9db0c3;border-bottom:1.6px solid #9db0c3;transform:translateY(-2px) rotate(45deg)}
+.yopts{display:flex;flex-direction:column;gap:8px;max-height:44vh;overflow:auto;margin-bottom:12px}
+.yopt{display:flex;justify-content:space-between;align-items:center;border:1px solid #eaf1f9;background:#f8fbfe;border-radius:14px;padding:12px 15px;font-size:13px;color:#3c5164;font-family:inherit;cursor:pointer}
+.yopt b{font-variant-numeric:tabular-nums;color:#93a8bc;font-weight:600;font-size:11px}
+.yopt.on{background:linear-gradient(120deg,#2f9cf5,#3ec7b0);color:#fff;border-color:transparent;box-shadow:0 12px 24px -16px rgba(47,156,245,.9)}
+.yopt.on b{color:rgba(255,255,255,.9)}
+.tnode .past-tag{font-size:9px;color:#a9bccd;border:1px solid #e6eef8;padding:1px 5px;border-radius:5px;margin-left:5px}
+.nextline{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding-top:12px;border-top:1px dashed #eef4fa;font-size:11.5px;color:#8098ad}
+.nextline b{font-size:12.5px;color:#0f2338;font-variant-numeric:tabular-nums}
+.hero-edit.settle{margin-top:8px;background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.4)}
+.settle-big{text-align:center;font-size:27px;font-weight:800;color:#0f2338;font-variant-numeric:tabular-nums;letter-spacing:-.8px;margin:10px 0 4px}
+.settle-big span{display:block;font-size:11px;color:#9db0c3;font-weight:400;margin-top:6px;letter-spacing:0}
+.settle-hint{font-size:10.5px;color:#9db0c3;line-height:1.6;margin:10px 0 0}
+.hide{display:none!important}
+@media(min-width:820px){
+  .wrap{max-width:1040px;padding-top:26px}
+  .grid2{grid-template-columns:repeat(3,1fr)}
+  .bankscroll{grid-template-columns:repeat(3,1fr)}
+  .tabbar{grid-template-columns:repeat(4,150px);justify-content:center}
+  .quad{grid-template-columns:repeat(4,1fr)}
+  .ring{width:180px;height:180px}
+  .ring-in{width:136px;height:136px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="brand">
+      <div class="logo">还</div>
+      <div><b>还款管家<i class="ver">v2.4</i></b><span>5 张信用卡 · 协商分期</span></div>
+    </div>
+    <div class="pill" id="statusPill">数据在本机</div>
+  </div>
+  <div class="tabbar">
+    <button class="tab on" data-tab="home">
+      <svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/></svg><span>概览</span>
+    </button>
+    <button class="tab" data-tab="board">
+      <svg viewBox="0 0 24 24"><rect x="3" y="4" width="5.5" height="16" rx="1.4"/><rect x="9.5" y="4" width="5.5" height="11" rx="1.4"/><rect x="16" y="4" width="5" height="7.5" rx="1.4"/></svg><span>看板</span>
+    </button>
+    <button class="tab" data-tab="list">
+      <svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4.2" cy="6" r="1.1"/><circle cx="4.2" cy="12" r="1.1"/><circle cx="4.2" cy="18" r="1.1"/></svg><span>明细</span>
+    </button>
+    <button class="tab" data-tab="mine">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c1.2-3.6 4-5.4 7.5-5.4s6.3 1.8 7.5 5.4"/></svg><span>我的</span>
+    </button>
+  </div>
+
+  <!-- ===== 概览 ===== -->
+  <section id="view-home">
+    <div class="page-title">家庭还款</div>
+    <div class="alert hide" id="overdueBar" data-golist="1">
+      <i class="ai">!</i>
+      <div class="atxt"><b id="odTitle">—</b><span id="odSub">—</span></div>
+      <em>›</em>
+    </div>
+    <div class="card" style="margin-top:12px;padding:18px 16px 16px">
+      <div class="prog-head">整体进度<em id="pgHint">按 232 条明细实时汇总</em></div>
+      <div class="ring-wrap"><div class="ring" id="ring"><div class="ring-in"><b id="ringPct">—</b><span>未还占比</span></div></div></div>
+      <div class="prog-amt" style="margin-top:18px"><span id="pgLeft">—</span><i> / <span id="pgTotal">—</span></i></div>
+      <div class="prog-sub" id="pgSubTxt">未还金额 / 协商总额</div>
+      <div class="pg-bar"><i id="pgBar" style="width:0%"></i></div>
+      <div class="pg-stats" style="margin-top:14px">
+        <div><span>已还期数</span><b id="stPaid">—</b></div>
+        <div><span>剩余期数</span><b id="stLeft">—</b></div>
+        <div><span>总期数</span><b id="stAll">—</b></div>
+        <div><span>全部结清</span><b id="stEnd">—</b></div>
+      </div>
+    </div>
+    <div class="sec"><h2>本月扣款</h2><em id="monthHint">—</em></div>
+    <div class="card" id="monthList"></div>
+    <div class="sec"><h2>月供阶梯</h2><em id="trendHint">每月要还多少钱</em></div>
+    <div class="card">
+      <div id="trendChart"></div>
+      <div class="tlegend"><span><i class="lg-line"></i>当月月供</span><span><i class="lg-dot up"></i>月供增加</span><span><i class="lg-dot down"></i>月供减少</span></div>
+      <div class="tnodes" id="trendNodes"></div>
+    </div>
+  </section>
+
+  <!-- ===== 看板 ===== -->
+  <section id="view-board" class="hide">
+    <div class="sec" style="margin-top:2px"><h2>5 张卡</h2><em>点卡片看这家银行的明细</em></div>
+    <div class="bankscroll" id="bankCards"></div>
+    <div class="card" style="margin-top:2px;background:#f2f8fd;box-shadow:none">
+      <p style="margin:0;font-size:11.5px;color:#7f96ad;line-height:1.7">每月 25 号前把当月金额备好。协商分期一旦逾期，方案可能作废。</p>
+    </div>
+  </section>
+
+  <!-- ===== 明细 ===== -->
+  <section id="view-list" class="hide">
+    <div class="filters" id="filters">
+      <button class="fchip on" data-f="unpaid">未还 <span id="cUnpaid"></span></button>
+      <button class="fchip" data-f="paid">已还 <span id="cPaid"></span></button>
+      <button class="fchip" data-f="all">全部</button>
+    </div>
+    <div class="yearbar"><span>按年份</span><button class="yearbtn" id="yearBtn">全部年份 <i></i></button></div>
+    <div class="filters" id="cardFilters" style="margin:0 0 8px"></div>
+    <div class="listsum" id="listSum"><span>—</span><b>—</b></div>
+    <div class="card" id="listBox"></div>
+  </section>
+
+  <!-- ===== 银行明细 ===== -->
+  <section id="view-bank" class="hide">
+    <button class="back" id="bkBack">‹ 返回看板</button>
+    <div id="bkBody"></div>
+  </section>
+
+  <!-- ===== 我的 ===== -->
+  <section id="view-mine" class="hide">
+    <div class="card">
+      <div class="mine-item"><span>数据存储</span><em>保存在本机浏览器</em></div>
+      <div class="mine-item"><span>记录总数</span><em id="mineTotal">—</em></div>
+      <div class="mine-item"><span>最近更新</span><em id="mineUpd">—</em></div>
+      <div class="mine-item"><span>当前版本</span><em>v2.4</em></div>
+    </div>
+    <div class="sec"><h2>数据备份 / 家庭共用</h2><em>换设备、给家人同步用</em></div>
+    <div class="card">
+      <p style="font-size:12px;color:#7b8ca3;margin:0 0 12px;line-height:1.6">导出 JSON 发给家人，对方在「我的 → 导入」里选择文件即可看到同一份还款状态。</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="ghost-btn" id="btnExport">导出备份文件</button>
+        <button class="ghost-btn" id="btnCopy">复制备份内容</button>
+        <button class="ghost-btn" id="btnCsv">导出成表格</button>
+        <button class="ghost-btn" id="btnImport">导入备份</button>
+        <button class="ghost-btn danger" id="btnReset">恢复初始数据</button>
+      </div>
+      <input type="file" id="fileInput" accept="application/json" class="hide">
+    </div>
+    <div class="card" style="margin-top:12px">
+      <p style="font-size:12px;color:#93a2b6;margin:0;line-height:1.7">协商分期一旦逾期，方案可能作废。每月 25 号前把当月金额备好，有余钱只用来提前结清工商银行（其余四张免息或成本极低，不必提前还）。</p>
+    </div>
+  </section>
+
+</div>
+<div class="mask" id="csvMask">
+  <div class="sheet" role="dialog" aria-modal="true">
+    <h3>导出表格</h3>
+    <p class="sub">下载 CSV 可用 Excel / WPS 打开；也可以复制后直接粘到表格里。</p>
+    <textarea id="csvBox" readonly style="width:100%;height:150px;border:1px solid #e8f0f8;background:#f7fbfe;border-radius:14px;padding:10px;font-size:10.5px;line-height:1.6;color:#3c5164;font-family:inherit;outline:none;resize:none"></textarea>
+    <div class="acts">
+      <button class="cancel" id="csvClose">关闭</button>
+      <button class="ok" id="csvDl">下载 CSV</button>
+    </div>
+    <button class="ghost-btn" id="csvCopy" style="width:100%;margin-top:9px">全选复制表格</button>
+  </div>
+</div>
+
+<div class="mask" id="jsonMask">
+  <div class="sheet" role="dialog" aria-modal="true">
+    <h3>备份内容</h3>
+    <p class="sub">点「全选复制」，再粘贴到微信、备忘录或文件传输助手保存。</p>
+    <textarea id="jsonBox" readonly style="width:100%;height:170px;border:1px solid #e8f0f8;background:#f7fbfe;border-radius:14px;padding:11px;font-size:11px;line-height:1.5;color:#3c5164;font-family:inherit;outline:none;resize:none"></textarea>
+    <div class="acts">
+      <button class="cancel" id="jsonClose">关闭</button>
+      <button class="ok" id="jsonCopy">全选复制</button>
+    </div>
+  </div>
+</div>
+
+<div class="mask" id="impMask">
+  <div class="sheet" role="dialog" aria-modal="true">
+    <h3>覆盖当前数据？</h3>
+    <p class="sub">导入会用文件里的记录替换现在这份，替换前的状态不保留。</p>
+    <div class="kv"><span>文件</span><b id="impName">—</b></div>
+    <div class="kv"><span>条数</span><b id="impCount">—</b></div>
+    <div class="kv"><span>导出时间</span><b id="impTime">—</b></div>
+    <div class="acts">
+      <button class="cancel" id="impCancel">取消</button>
+      <button class="ok" id="impOk">覆盖导入</button>
+    </div>
+  </div>
+</div>
+
+<div class="mask" id="yearMask">
+  <div class="sheet" role="dialog" aria-modal="true">
+    <h3>按年份筛选</h3>
+    <p class="sub">选哪一年，明细里只显示那一年的期数。</p>
+    <div class="yopts" id="yearOpts"></div>
+    <div class="acts"><button class="cancel" id="yearClose">取消</button></div>
+  </div>
+</div>
+
+<div class="mask" id="mask">
+  <div class="sheet" role="dialog" aria-modal="true">
+    <h3 id="cfTitle">确认已还？</h3>
+    <p class="sub" id="cfSub">标记后会从待还里扣掉，随时可以撤销。</p>
+    <div class="kv"><span>银行</span><b id="cfCard">—</b></div>
+    <div class="kv"><span>期次</span><b id="cfPeriod">—</b></div>
+    <div class="kv"><span>还款日</span><b id="cfDate">—</b></div>
+    <div class="kv"><span>金额</span><b class="big" id="cfAmount">—</b></div>
+    <div class="acts">
+      <button class="cancel" id="cfCancel">取消</button>
+      <button class="ok" id="cfOk">确认已还</button>
+    </div>
+  </div>
+</div>
+<div class="mask" id="cardMask">
+  <div class="sheet" role="dialog" aria-modal="true">
+    <h3 id="csTitle">统一修改</h3>
+    <p class="sub" id="csSub">这家银行的每期金额和扣款日会一起改掉。</p>
+    <div class="fld-2">
+      <div class="fld"><label>每期金额（元）</label><input type="number" id="csAmount" min="0" step="0.01"></div>
+      <div class="fld"><label>每月扣款日</label><input type="number" id="csDay" min="1" max="31" step="1"></div>
+    </div>
+    <div class="kv" style="margin-top:6px"><span>受影响期数</span><b id="csCount">—</b></div>
+    <div class="err" id="csErr">金额要大于 0，扣款日填 1–31</div>
+    <div class="acts">
+      <button class="cancel" id="csCancel">取消</button>
+      <button class="ok" id="csSave">全部应用</button>
+    </div>
+  </div>
+</div>
+<div class="mask" id="settleMask">
+  <div class="sheet" role="dialog" aria-modal="true">
+    <h3 id="stTitle">提前结清试算</h3>
+    <p class="sub" id="stSub">—</p>
+    <div class="settle-big" id="stNeed">—<span>现在一次性结清约需</span></div>
+    <div class="kv"><span>可省利息</span><b class="big" id="stSave">—</b></div>
+    <div class="kv"><span>原计划还到</span><b id="stEndDate">—</b></div>
+    <p class="settle-hint" id="stNote">—</p>
+    <div class="acts">
+      <button class="cancel" id="stClose">关闭</button>
+      <button class="ok" id="stOk">复制金额</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================= 数据 ================= */
+const SEED = [{"card":"建设银行","period":60,"date":"2025-12-01","amount":938.59,"status":"已还"},{"card":"建设银行","period":59,"date":"2026-01-01","amount":938.59,"status":"已还"},{"card":"建设银行","period":58,"date":"2026-02-01","amount":938.59,"status":"已还"},{"card":"建设银行","period":57,"date":"2026-03-01","amount":938.59,"status":"已还"},{"card":"建设银行","period":56,"date":"2026-04-01","amount":938.59,"status":"已还"},{"card":"建设银行","period":55,"date":"2026-05-01","amount":938.59,"status":"已还"},{"card":"建设银行","period":54,"date":"2026-06-01","amount":938.59,"status":"已还"},{"card":"建设银行","period":53,"date":"2026-07-01","amount":938.59,"status":"已还"},{"card":"建设银行","period":52,"date":"2026-08-01","amount":938.59,"status":"已还"},{"card":"建设银行","period":51,"date":"2026-09-01","amount":938.59,"status":"已还"},{"card":"建设银行","period":50,"date":"2026-10-01","amount":938.59,"status":"已还"},{"card":"建设银行","period":49,"date":"2026-11-01","amount":938.59,"status":"已还"},{"card":"建设银行","period":48,"date":"2026-12-01","amount":938.59,"status":"已还"},{"card":"建设银行","period":47,"date":"2027-01-01","amount":938.59,"status":"未还"},{"card":"建设银行","period":46,"date":"2027-02-01","amount":938.59,"status":"未还"},{"card":"建设银行","period":45,"date":"2027-03-01","amount":938.59,"status":"未还"},{"card":"建设银行","period":44,"date":"2027-04-01","amount":938.59,"status":"未还"},{"card":"建设银行","period":43,"date":"2027-05-01","amount":938.59,"status":"未还"},{"card":"建设银行","period":42,"date":"2027-06-01","amount":938.59,"status":"未还"},{"card":"建设银行","period":41,"date":"2027-07-01","amount":938.59,"status":"未还"},{"card":"建设银行","period":40,"date":"2027-08-01","amount":938.59,"status":"未还"},{"card":"建设银行","period":39,"date":"2027-09-01","amount":938.59,"status":"未还"},{"card":"建设银行","period":38,"date":"2027-10-01","amount":938.59,"status":"未还"},{"card":"建设银行","period":37,"date":"2027-11-01","amount":938.59,"status":"未还"},{"card":"建设银行","period":36,"date":"2027-12-01","amount":938.59,"status":"未还"},{"card":"建设银行","period":35,"date":"2028-01-01","amount":938.59,"status":"未还"},{"card":"建设银行","period":34,"date":"2028-02-01","amount":938.59,"status":"未还"},{"card":"建设银行","period":33,"date":"2028-03-01","amount":938.59,"status":"未还"},{"card":"建设银行","period":32,"date":"2028-04-01","amount":938.59,"status":"未还"},{"card":"建设银行","period":31,"date":"2028-05-01","amount":938.59,"status":"未还"},{"card":"建设银行","period":30,"date":"2028-06-01","amount":938.59,"status":"未还"},{"card":"建设银行","period":29,"date":"2028-07-01","amount":938.59,"status":"未还"},{"card":"建设银行","period":28,"date":"2028-08-01","amount":938.59,"status":"未还"},{"card":"建设银行","period":27,"date":"2028-09-01","amount":938.59,"status":"未还"},{"card":"建设银行","period":26,"date":"2028-10-01","amount":938.59,"status":"未还"},{"card":"建设银行","period":25,"date":"2028-11-01","amount":938.59,"status":"未还"},{"card":"建设银行","period":24,"date":"2028-12-01","amount":938.59,"status":"未还"},{"card":"建设银行","period":23,"date":"2029-01-01","amount":938.59,"status":"未还"},{"card":"建设银行","period":22,"date":"2029-02-01","amount":938.59,"status":"未还"},{"card":"建设银行","period":21,"date":"2029-03-01","amount":938.59,"status":"未还"},{"card":"建设银行","period":20,"date":"2029-04-01","amount":938.59,"status":"未还"},{"card":"建设银行","period":19,"date":"2029-05-01","amount":938.59,"status":"未还"},{"card":"建设银行","period":18,"date":"2029-06-01","amount":938.59,"status":"未还"},{"card":"建设银行","period":17,"date":"2029-07-01","amount":938.59,"status":"未还"},{"card":"建设银行","period":16,"date":"2029-08-01","amount":938.59,"status":"未还"},{"card":"建设银行","period":15,"date":"2029-09-01","amount":938.59,"status":"未还"},{"card":"建设银行","period":14,"date":"2029-10-01","amount":938.59,"status":"未还"},{"card":"建设银行","period":13,"date":"2029-11-01","amount":938.59,"status":"未还"},{"card":"建设银行","period":12,"date":"2029-12-01","amount":938.59,"status":"未还"},{"card":"建设银行","period":11,"date":"2030-01-01","amount":938.59,"status":"未还"},{"card":"建设银行","period":10,"date":"2030-02-01","amount":938.59,"status":"未还"},{"card":"建设银行","period":9,"date":"2030-03-01","amount":938.59,"status":"未还"},{"card":"建设银行","period":8,"date":"2030-04-01","amount":938.59,"status":"未还"},{"card":"建设银行","period":7,"date":"2030-05-01","amount":938.59,"status":"未还"},{"card":"建设银行","period":6,"date":"2030-06-01","amount":938.59,"status":"未还"},{"card":"建设银行","period":5,"date":"2030-07-01","amount":938.59,"status":"未还"},{"card":"建设银行","period":4,"date":"2030-08-01","amount":938.59,"status":"未还"},{"card":"建设银行","period":3,"date":"2030-09-01","amount":938.59,"status":"未还"},{"card":"建设银行","period":2,"date":"2030-10-01","amount":938.59,"status":"未还"},{"card":"建设银行","period":1,"date":"2030-11-01","amount":938.77,"status":"未还"},{"card":"招商银行","period":18,"date":"2026-04-04","amount":513.68,"status":"已还"},{"card":"招商银行","period":17,"date":"2026-05-04","amount":513.68,"status":"已还"},{"card":"招商银行","period":16,"date":"2026-06-04","amount":513.68,"status":"已还"},{"card":"招商银行","period":15,"date":"2026-07-04","amount":513.68,"status":"已还"},{"card":"招商银行","period":14,"date":"2026-08-04","amount":513.68,"status":"已还"},{"card":"招商银行","period":13,"date":"2026-09-04","amount":513.68,"status":"已还"},{"card":"招商银行","period":12,"date":"2026-10-04","amount":513.68,"status":"已还"},{"card":"招商银行","period":11,"date":"2026-11-04","amount":513.68,"status":"已还"},{"card":"招商银行","period":10,"date":"2026-12-04","amount":513.68,"status":"已还"},{"card":"招商银行","period":9,"date":"2027-01-04","amount":513.68,"status":"未还"},{"card":"招商银行","period":8,"date":"2027-02-04","amount":513.68,"status":"未还"},{"card":"招商银行","period":7,"date":"2027-03-04","amount":513.68,"status":"未还"},{"card":"招商银行","period":6,"date":"2027-04-04","amount":513.68,"status":"未还"},{"card":"招商银行","period":5,"date":"2027-05-04","amount":513.68,"status":"未还"},{"card":"招商银行","period":4,"date":"2027-06-04","amount":513.68,"status":"未还"},{"card":"招商银行","period":3,"date":"2027-07-04","amount":513.68,"status":"未还"},{"card":"招商银行","period":2,"date":"2027-08-04","amount":513.68,"status":"未还"},{"card":"招商银行","period":1,"date":"2027-09-04","amount":513.68,"status":"未还"},{"card":"中信银行","period":60,"date":"2025-11-08","amount":220.5,"status":"已还"},{"card":"中信银行","period":59,"date":"2025-12-08","amount":220.5,"status":"已还"},{"card":"中信银行","period":58,"date":"2026-01-08","amount":220.5,"status":"已还"},{"card":"中信银行","period":57,"date":"2026-02-08","amount":220.5,"status":"已还"},{"card":"中信银行","period":56,"date":"2026-03-08","amount":220.5,"status":"已还"},{"card":"中信银行","period":55,"date":"2026-04-08","amount":220.5,"status":"已还"},{"card":"中信银行","period":54,"date":"2026-05-08","amount":220.5,"status":"已还"},{"card":"中信银行","period":53,"date":"2026-06-08","amount":220.5,"status":"已还"},{"card":"中信银行","period":52,"date":"2026-07-08","amount":220.5,"status":"已还"},{"card":"中信银行","period":51,"date":"2026-08-08","amount":220.5,"status":"已还"},{"card":"中信银行","period":50,"date":"2026-09-08","amount":220.5,"status":"已还"},{"card":"中信银行","period":49,"date":"2026-10-08","amount":220.5,"status":"已还"},{"card":"中信银行","period":48,"date":"2026-11-08","amount":220.5,"status":"已还"},{"card":"中信银行","period":47,"date":"2026-12-08","amount":220.5,"status":"已还"},{"card":"中信银行","period":46,"date":"2027-01-08","amount":220.5,"status":"未还"},{"card":"中信银行","period":45,"date":"2027-02-08","amount":220.5,"status":"未还"},{"card":"中信银行","period":44,"date":"2027-03-08","amount":220.5,"status":"未还"},{"card":"中信银行","period":43,"date":"2027-04-08","amount":220.5,"status":"未还"},{"card":"中信银行","period":42,"date":"2027-05-08","amount":220.5,"status":"未还"},{"card":"中信银行","period":41,"date":"2027-06-08","amount":220.5,"status":"未还"},{"card":"中信银行","period":40,"date":"2027-07-08","amount":220.5,"status":"未还"},{"card":"中信银行","period":39,"date":"2027-08-08","amount":220.5,"status":"未还"},{"card":"中信银行","period":38,"date":"2027-09-08","amount":220.5,"status":"未还"},{"card":"中信银行","period":37,"date":"2027-10-08","amount":220.5,"status":"未还"},{"card":"中信银行","period":36,"date":"2027-11-08","amount":220.5,"status":"未还"},{"card":"中信银行","period":35,"date":"2027-12-08","amount":220.5,"status":"未还"},{"card":"中信银行","period":34,"date":"2028-01-08","amount":220.5,"status":"未还"},{"card":"中信银行","period":33,"date":"2028-02-08","amount":220.5,"status":"未还"},{"card":"中信银行","period":32,"date":"2028-03-08","amount":220.5,"status":"未还"},{"card":"中信银行","period":31,"date":"2028-04-08","amount":220.5,"status":"未还"},{"card":"中信银行","period":30,"date":"2028-05-08","amount":220.5,"status":"未还"},{"card":"中信银行","period":29,"date":"2028-06-08","amount":220.5,"status":"未还"},{"card":"中信银行","period":28,"date":"2028-07-08","amount":220.5,"status":"未还"},{"card":"中信银行","period":27,"date":"2028-08-08","amount":220.5,"status":"未还"},{"card":"中信银行","period":26,"date":"2028-09-08","amount":220.5,"status":"未还"},{"card":"中信银行","period":25,"date":"2028-10-08","amount":220.5,"status":"未还"},{"card":"中信银行","period":24,"date":"2028-11-08","amount":220.5,"status":"未还"},{"card":"中信银行","period":23,"date":"2028-12-08","amount":220.5,"status":"未还"},{"card":"中信银行","period":22,"date":"2029-01-08","amount":220.5,"status":"未还"},{"card":"中信银行","period":21,"date":"2029-02-08","amount":220.5,"status":"未还"},{"card":"中信银行","period":20,"date":"2029-03-08","amount":220.5,"status":"未还"},{"card":"中信银行","period":19,"date":"2029-04-08","amount":220.5,"status":"未还"},{"card":"中信银行","period":18,"date":"2029-05-08","amount":220.5,"status":"未还"},{"card":"中信银行","period":17,"date":"2029-06-08","amount":220.5,"status":"未还"},{"card":"中信银行","period":16,"date":"2029-07-08","amount":220.5,"status":"未还"},{"card":"中信银行","period":15,"date":"2029-08-08","amount":220.5,"status":"未还"},{"card":"中信银行","period":14,"date":"2029-09-08","amount":220.5,"status":"未还"},{"card":"中信银行","period":13,"date":"2029-10-08","amount":220.5,"status":"未还"},{"card":"中信银行","period":12,"date":"2029-11-08","amount":220.5,"status":"未还"},{"card":"中信银行","period":11,"date":"2029-12-08","amount":220.5,"status":"未还"},{"card":"中信银行","period":10,"date":"2030-01-08","amount":220.5,"status":"未还"},{"card":"中信银行","period":9,"date":"2030-02-08","amount":220.5,"status":"未还"},{"card":"中信银行","period":8,"date":"2030-03-08","amount":220.5,"status":"未还"},{"card":"中信银行","period":7,"date":"2030-04-08","amount":220.5,"status":"未还"},{"card":"中信银行","period":6,"date":"2030-05-08","amount":220.5,"status":"未还"},{"card":"中信银行","period":5,"date":"2030-06-08","amount":220.5,"status":"未还"},{"card":"中信银行","period":4,"date":"2030-07-08","amount":220.5,"status":"未还"},{"card":"中信银行","period":3,"date":"2030-08-08","amount":220.5,"status":"未还"},{"card":"中信银行","period":2,"date":"2030-09-08","amount":220.5,"status":"未还"},{"card":"中信银行","period":1,"date":"2030-10-08","amount":219.44,"status":"未还"},{"card":"平安银行","period":51,"date":"2025-11-19","amount":587.75,"status":"已还"},{"card":"平安银行","period":50,"date":"2025-12-19","amount":587.75,"status":"已还"},{"card":"平安银行","period":49,"date":"2026-01-19","amount":587.75,"status":"已还"},{"card":"平安银行","period":48,"date":"2026-02-19","amount":587.75,"status":"已还"},{"card":"平安银行","period":47,"date":"2026-03-19","amount":587.75,"status":"已还"},{"card":"平安银行","period":46,"date":"2026-04-19","amount":587.75,"status":"已还"},{"card":"平安银行","period":45,"date":"2026-05-19","amount":587.75,"status":"已还"},{"card":"平安银行","period":44,"date":"2026-06-19","amount":587.75,"status":"已还"},{"card":"平安银行","period":43,"date":"2026-07-19","amount":587.75,"status":"已还"},{"card":"平安银行","period":42,"date":"2026-08-19","amount":587.75,"status":"已还"},{"card":"平安银行","period":41,"date":"2026-09-19","amount":587.75,"status":"已还"},{"card":"平安银行","period":40,"date":"2026-10-19","amount":587.75,"status":"已还"},{"card":"平安银行","period":39,"date":"2026-11-19","amount":587.75,"status":"已还"},{"card":"平安银行","period":38,"date":"2026-12-19","amount":587.75,"status":"未还"},{"card":"平安银行","period":37,"date":"2027-01-19","amount":587.75,"status":"未还"},{"card":"平安银行","period":36,"date":"2027-02-19","amount":587.75,"status":"未还"},{"card":"平安银行","period":35,"date":"2027-03-19","amount":587.75,"status":"未还"},{"card":"平安银行","period":34,"date":"2027-04-19","amount":587.75,"status":"未还"},{"card":"平安银行","period":33,"date":"2027-05-19","amount":587.75,"status":"未还"},{"card":"平安银行","period":32,"date":"2027-06-19","amount":587.75,"status":"未还"},{"card":"平安银行","period":31,"date":"2027-07-19","amount":587.75,"status":"未还"},{"card":"平安银行","period":30,"date":"2027-08-19","amount":587.75,"status":"未还"},{"card":"平安银行","period":29,"date":"2027-09-19","amount":587.75,"status":"未还"},{"card":"平安银行","period":28,"date":"2027-10-19","amount":587.75,"status":"未还"},{"card":"平安银行","period":27,"date":"2027-11-19","amount":587.75,"status":"未还"},{"card":"平安银行","period":26,"date":"2027-12-19","amount":587.75,"status":"未还"},{"card":"平安银行","period":25,"date":"2028-01-19","amount":587.75,"status":"未还"},{"card":"平安银行","period":24,"date":"2028-02-19","amount":587.75,"status":"未还"},{"card":"平安银行","period":23,"date":"2028-03-19","amount":587.75,"status":"未还"},{"card":"平安银行","period":22,"date":"2028-04-19","amount":587.75,"status":"未还"},{"card":"平安银行","period":21,"date":"2028-05-19","amount":587.75,"status":"未还"},{"card":"平安银行","period":20,"date":"2028-06-19","amount":587.75,"status":"未还"},{"card":"平安银行","period":19,"date":"2028-07-19","amount":587.75,"status":"未还"},{"card":"平安银行","period":18,"date":"2028-08-19","amount":587.75,"status":"未还"},{"card":"平安银行","period":17,"date":"2028-09-19","amount":587.75,"status":"未还"},{"card":"平安银行","period":16,"date":"2028-10-19","amount":587.75,"status":"未还"},{"card":"平安银行","period":15,"date":"2028-11-19","amount":587.75,"status":"未还"},{"card":"平安银行","period":14,"date":"2028-12-19","amount":587.75,"status":"未还"},{"card":"平安银行","period":13,"date":"2029-01-19","amount":587.75,"status":"未还"},{"card":"平安银行","period":12,"date":"2029-02-19","amount":587.75,"status":"未还"},{"card":"平安银行","period":11,"date":"2029-03-19","amount":587.75,"status":"未还"},{"card":"平安银行","period":10,"date":"2029-04-19","amount":587.75,"status":"未还"},{"card":"平安银行","period":9,"date":"2029-05-19","amount":587.75,"status":"未还"},{"card":"平安银行","period":8,"date":"2029-06-19","amount":587.75,"status":"未还"},{"card":"平安银行","period":7,"date":"2029-07-19","amount":587.75,"status":"未还"},{"card":"平安银行","period":6,"date":"2029-08-19","amount":587.75,"status":"未还"},{"card":"平安银行","period":5,"date":"2029-09-19","amount":587.75,"status":"未还"},{"card":"平安银行","period":4,"date":"2029-10-19","amount":587.75,"status":"未还"},{"card":"平安银行","period":3,"date":"2029-11-19","amount":587.75,"status":"未还"},{"card":"平安银行","period":2,"date":"2029-12-19","amount":587.75,"status":"未还"},{"card":"平安银行","period":1,"date":"2030-01-19","amount":587.5,"status":"未还"},{"card":"工商银行","period":43,"date":"2026-01-28","amount":514.89,"status":"已还"},{"card":"工商银行","period":42,"date":"2026-02-28","amount":514.89,"status":"已还"},{"card":"工商银行","period":41,"date":"2026-03-28","amount":514.89,"status":"已还"},{"card":"工商银行","period":40,"date":"2026-04-28","amount":514.89,"status":"已还"},{"card":"工商银行","period":39,"date":"2026-05-28","amount":514.89,"status":"已还"},{"card":"工商银行","period":38,"date":"2026-06-28","amount":514.89,"status":"已还"},{"card":"工商银行","period":37,"date":"2026-07-28","amount":514.89,"status":"已还"},{"card":"工商银行","period":36,"date":"2026-08-28","amount":514.89,"status":"已还"},{"card":"工商银行","period":35,"date":"2026-09-28","amount":514.89,"status":"已还"},{"card":"工商银行","period":34,"date":"2026-10-28","amount":514.89,"status":"已还"},{"card":"工商银行","period":33,"date":"2026-11-28","amount":514.89,"status":"已还"},{"card":"工商银行","period":32,"date":"2026-12-28","amount":514.89,"status":"未还"},{"card":"工商银行","period":31,"date":"2027-01-28","amount":514.89,"status":"未还"},{"card":"工商银行","period":30,"date":"2027-02-28","amount":514.89,"status":"未还"},{"card":"工商银行","period":29,"date":"2027-03-28","amount":514.89,"status":"未还"},{"card":"工商银行","period":28,"date":"2027-04-28","amount":514.89,"status":"未还"},{"card":"工商银行","period":27,"date":"2027-05-28","amount":514.89,"status":"未还"},{"card":"工商银行","period":26,"date":"2027-06-28","amount":514.89,"status":"未还"},{"card":"工商银行","period":25,"date":"2027-07-28","amount":514.89,"status":"未还"},{"card":"工商银行","period":24,"date":"2027-08-28","amount":514.89,"status":"未还"},{"card":"工商银行","period":23,"date":"2027-09-28","amount":514.89,"status":"未还"},{"card":"工商银行","period":22,"date":"2027-10-28","amount":514.89,"status":"未还"},{"card":"工商银行","period":21,"date":"2027-11-28","amount":514.89,"status":"未还"},{"card":"工商银行","period":20,"date":"2027-12-28","amount":514.89,"status":"未还"},{"card":"工商银行","period":19,"date":"2028-01-28","amount":514.89,"status":"未还"},{"card":"工商银行","period":18,"date":"2028-02-28","amount":514.89,"status":"未还"},{"card":"工商银行","period":17,"date":"2028-03-28","amount":514.89,"status":"未还"},{"card":"工商银行","period":16,"date":"2028-04-28","amount":514.89,"status":"未还"},{"card":"工商银行","period":15,"date":"2028-05-28","amount":514.89,"status":"未还"},{"card":"工商银行","period":14,"date":"2028-06-28","amount":514.89,"status":"未还"},{"card":"工商银行","period":13,"date":"2028-07-28","amount":514.89,"status":"未还"},{"card":"工商银行","period":12,"date":"2028-08-28","amount":514.89,"status":"未还"},{"card":"工商银行","period":11,"date":"2028-09-28","amount":514.89,"status":"未还"},{"card":"工商银行","period":10,"date":"2028-10-28","amount":514.89,"status":"未还"},{"card":"工商银行","period":9,"date":"2028-11-28","amount":514.89,"status":"未还"},{"card":"工商银行","period":8,"date":"2028-12-28","amount":514.89,"status":"未还"},{"card":"工商银行","period":7,"date":"2029-01-28","amount":514.89,"status":"未还"},{"card":"工商银行","period":6,"date":"2029-02-28","amount":514.89,"status":"未还"},{"card":"工商银行","period":5,"date":"2029-03-28","amount":514.89,"status":"未还"},{"card":"工商银行","period":4,"date":"2029-04-28","amount":514.89,"status":"未还"},{"card":"工商银行","period":3,"date":"2029-05-28","amount":514.89,"status":"未还"},{"card":"工商银行","period":2,"date":"2029-06-28","amount":514.89,"status":"未还"},{"card":"工商银行","period":1,"date":"2029-07-28","amount":514.89,"status":"未还"}];
+const KEY = 'repay-guanjia-v1';
+const CARDS = ['建设银行','招商银行','中信银行','平安银行','工商银行'];
+const CARD_META = {
+  '建设银行': { principal: 54995.58, interest: 1320.00 },
+  '招商银行': { principal: 9030.43,  interest: 215.81 },
+  '中信银行': { principal: 13228.94, interest: 0 },
+  '平安银行': { principal: 29975.00, interest: 0 },
+  '工商银行': { principal: 18815.90, interest: 3324.37 }
+};
+
+const APP_VERSION = '2.4';
+let state = { showPast: false, showAllPaid: false, records: [], updated: null, filter: 'unpaid', year: 'all', card: '全部', calCursor: null, calDay: null };
+
+/* 期数：每张卡按还款日从早到晚，第 1 期是最早的那个月 */
+function renumber(){
+  CARDS.forEach(c=>{
+    state.records.filter(r=>r.card===c)
+      .sort((a,b)=>a.date.localeCompare(b.date))
+      .forEach((r,i)=>{ r.period = i + 1; });
+  });
+}
+function load(){
+  try{
+    const raw = localStorage.getItem(KEY);
+    if(raw){
+      const d = JSON.parse(raw);
+      if(d && Array.isArray(d.records) && d.records.length){ state.records = d.records; state.updated = d.updated; }
+    }
+  }catch(e){}
+  if(!state.records.length) state.records = SEED.map(r => ({...r}));
+  renumber();
+  if(!state.updated) state.updated = Date.now();
+  save();
+}
+function save(){
+  state.updated = Date.now();
+  try{ localStorage.setItem(KEY, JSON.stringify({records: state.records, updated: state.updated})); }catch(e){}
+}
+
+/* ================= 工具 ================= */
+const $ = s => document.querySelector(s);
+const money = n => '¥' + (n||0).toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2});
+const moneyShort = n => {
+  n = n||0;
+  if(n >= 10000) return '¥' + (n/10000).toFixed(2) + '万';
+  return '¥' + n.toFixed(0);
+};
+const ymd = d => d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+const todayStr = () => ymd(new Date());
+function parseDate(s){ const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); }
+function mdOf(s){ const p = s.split('-'); return p[1] + '/' + p[2]; }
+function toast(msg){
+  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(t._h); t._h = setTimeout(()=>t.classList.remove('show'), 1600);
+}
+
+/* ================= 计算 ================= */
+function stats(){
+  const today = todayStr();
+  const unpaid = state.records.filter(r=>r.status !== '已还');
+  const paid = state.records.filter(r=>r.status === '已还');
+  const sum = a => a.reduce((s,r)=>s+r.amount,0);
+  const total = sum(state.records);
+  const paidAmt = sum(paid);
+  const leftAmt = sum(unpaid);
+  const monthKey = today.slice(0,7);
+  const thisMonth = unpaid.filter(r=>r.date.slice(0,7) === monthKey);
+  const next = unpaid.slice().sort((a,b)=>a.date.localeCompare(b.date))[0];
+  const last = unpaid.slice().sort((a,b)=>b.date.localeCompare(a.date))[0];
+  const overdue = unpaid.filter(r=>r.date < today).sort((a,b)=>a.date.localeCompare(b.date));
+  return {
+    today, unpaid, paid, total, paidAmt, leftAmt, overdue, overdueAmt: sum(overdue),
+    pct: total ? paidAmt/total : 0,
+    periodPct: state.records.length ? paid.length/state.records.length : 0,
+    thisMonthAmt: sum(thisMonth), thisMonthCount: thisMonth.length,
+    next, last,
+    paidCount: paid.length, unpaidCount: unpaid.length
+  };
+}
+
+/* ================= 渲染：概览 ================= */
+const num0 = n => {
+  const v = Math.round((n||0) * 100) / 100;
+  return Number.isInteger(v) ? String(v) : v.toFixed(2);
+};
+const daysOver = d => Math.max(0, Math.floor((new Date(todayStr()+'T00:00:00') - new Date(d+'T00:00:00'))/864e5));
+const money0 = n => '¥' + (n||0).toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2});
+function cardStat(c){
+  const rs = state.records.filter(r=>r.card===c);
+  const meta = CARD_META[c] || { principal:0, interest:0 };
+  const plan = meta.principal + meta.interest;
+  const paid = rs.filter(r=>r.status==='已还');
+  const marked = paid.reduce((a,b)=>a+b.amount,0);
+  const left = Math.max(plan - marked, 0);
+  return {
+    plan, principal: meta.principal, interest: meta.interest,
+    marked, left, done: paid.length, total: rs.length,
+    pct: rs.length ? paid.length / rs.length : 0
+  };
+}
+const CARD_COLORS = {'建设银行':'#3ba8ff','招商银行':'#2fc7a8','中信银行':'#f0806a','平安银行':'#8b8cf0','工商银行':'#e0a53c'};
+function ringStyle(pct){
+  const deg = Math.max(0, Math.min(1, pct)) * 360;
+  return 'background:conic-gradient(#5aa9e6 0deg,#5aa9e6 '+deg+'deg,#eaf1f8 '+deg+'deg,#eaf1f8 360deg)';
+}
+function renderHome(){
+  const s = stats();
+  const pct = Math.round(s.pct * 1000) / 10;
+
+  const bar = $('#overdueBar');
+  if(s.overdue.length){
+    bar.classList.remove('hide');
+    const maxD = Math.max.apply(null, s.overdue.map(r=>daysOver(r.date)));
+    $('#odTitle').textContent = '有 ' + s.overdue.length + ' 期已逾期，最长 ' + maxD + ' 天';
+    const names = s.overdue.slice(0,3).map(r=>r.card.replace('银行','') + ' ' + mdOf(r.date)).join('、');
+    $('#odSub').textContent = '合计 ' + money0(s.overdueAmt) + ' · ' + names + (s.overdue.length > 3 ? ' 等' : '') + ' · 尽快补上，避免方案作废';
+  }else{
+    bar.classList.add('hide');
+  }
+
+  $('#pgLeft').textContent = money0(s.leftAmt);
+  $('#pgSubTxt').textContent = '未还金额 / 协商总额 · 已还 ' + money0(s.paidAmt);
+
+  $('#ringPct').textContent = Math.round((100 - pct) * 10) / 10 + '%';
+  $('#ring').setAttribute('style', ringStyle(1 - s.pct));
+  $('#pgTotal').textContent = money0(s.total);
+  $('#pgBar').style.width = Math.max(100 - pct, 0.6) + '%';
+  $('#stPaid').textContent = s.paidCount + ' 期';
+  $('#stLeft').textContent = s.unpaidCount + ' 期';
+  $('#stAll').textContent = state.records.length + ' 期';
+  $('#stEnd').textContent = s.last ? s.last.date.slice(0,4) + '年' + Number(s.last.date.slice(5,7)) + '月' : '—';
+  $('#pgHint').textContent = '按 ' + state.records.length + ' 条明细实时汇总';
+
+  const mKey = s.today.slice(0,7);
+  const month = state.records.filter(r=>r.date.slice(0,7) === mKey).sort((a,b)=>a.date.localeCompare(b.date));
+  $('#monthHint').textContent = mKey.slice(0,4) + '年' + Number(mKey.slice(5,7)) + '月 · ' + month.length + ' 笔';
+  $('#monthList').innerHTML = month.length ? month.map(r=>{
+    const d = parseDate(r.date);
+    const paid = r.status === '已还';
+    const late = !paid && r.date < s.today;
+    const today0 = !paid && r.date === s.today;
+    const chip = paid ? '<span class="chip">已还</span>' : (late ? '<span class="chip late">逾期 '+daysOver(r.date)+' 天</span>' : (today0 ? '<span class="chip late">今天到期</span>' : '<span class="chip wait">待扣</span>'));
+    const btn = paid ? '' : '<button class="btn tiny" data-pay="'+r.card+'|'+r.date+'">还了</button>';
+    return '<div class="mrow"><span class="md">'+(d.getMonth()+1)+'月'+d.getDate()+'日</span>'+
+      '<i class="mdot" style="background:'+(CARD_COLORS[r.card]||'#3ba8ff')+'"></i>'+
+      '<span class="bk">'+r.card.replace('银行','')+'</span>'+chip+btn+
+      '<span class="ma">'+money(r.amount)+'</span></div>';
+  }).join('') : '<div class="empty">本月没有要扣的</div>';
+
+  const nd = new Date(); const ny = nd.getMonth() === 11 ? nd.getFullYear() + 1 : nd.getFullYear();
+  const nmn = nd.getMonth() === 11 ? 1 : nd.getMonth() + 2;
+  const nKey = ny + '-' + String(nmn).padStart(2,'0');
+  const nRows = state.records.filter(r=>r.date.slice(0,7) === nKey && r.status !== '已还');
+  const nAmt = nRows.reduce((a,b)=>a+b.amount,0);
+  const nxtRow = s.unpaid.slice().sort((a,b)=>a.date.localeCompare(b.date))[0];
+  let nxtLine = '';
+  if(nxtRow){
+    const dd = parseDate(nxtRow.date), diff = Math.round((new Date(nxtRow.date+'T00:00:00') - new Date(s.today+'T00:00:00'))/864e5);
+    const when = (dd.getMonth()+1) + '月' + dd.getDate() + '日';
+    const cd = diff > 0 ? '还有 ' + diff + ' 天' : (diff === 0 ? '就是今天' : '已逾期 ' + (-diff) + ' 天');
+    nxtLine = '<div class="nextline hot"><span>下次扣款</span><b>' + when + ' · ' + nxtRow.card.replace('银行','') +
+      ' ' + money(nxtRow.amount) + '<em>' + cd + '</em></b></div>';
+  }
+  $('#monthList').innerHTML += nxtLine +
+    '<div class="nextline"><span>本月待扣</span><b>' +
+      (s.thisMonthCount ? money0(s.thisMonthAmt) + ' · ' + s.thisMonthCount + ' 笔' : '已扣完') + '</b></div>' +
+    '<div class="nextline sub"><span>下月 ' + ny + '年' + nmn + '月待扣</span><b>' +
+      (nRows.length ? money0(nAmt) + ' · ' + nRows.length + ' 笔' : '无') + '</b></div>';
+}
+
+/* ================= 渲染：月供阶梯 ================= */
+function renderTrend(){
+  const recs = state.records;
+  if(!recs.length){ $('#trendChart').innerHTML = ''; return; }
+  const months = [...new Set(recs.map(r=>r.date.slice(0,7)))].sort();
+  const seq = [];
+  let y = Number(months[0].slice(0,4)), m = Number(months[0].slice(5,7));
+  const ey = Number(months[months.length-1].slice(0,4)), em = Number(months[months.length-1].slice(5,7));
+  while(y < ey || (y === ey && m <= em)){
+    seq.push(y + '-' + String(m).padStart(2,'0'));
+    m++; if(m > 12){ m = 1; y++; }
+  }
+  const byMonth = {};
+  recs.forEach(r=>{ const k = r.date.slice(0,7); (byMonth[k] = byMonth[k] || []).push(r); });
+  const vals = seq.map(ym => (byMonth[ym] || []).reduce((a,b)=>a+b.amount,0));
+
+  const maxV = Math.max.apply(null, vals) || 1;
+  const n = seq.length;
+  const W = 340, H = 186, PL = 34, PR = 8, PT = 30, PB = 24;
+  const iw = W - PL - PR, ih = H - PT - PB;
+  const X = i => PL + (i / n) * iw;
+  const Y = v => PT + (1 - v / maxV) * ih;
+
+  let d = 'M' + X(0).toFixed(1) + ' ' + Y(vals[0]).toFixed(1);
+  for(let i = 1; i < n; i++){
+    d += ' H' + X(i).toFixed(1) + ' V' + Y(vals[i]).toFixed(1);
+  }
+  d += ' H' + (PL + iw).toFixed(1);
+  const area = d + ' V' + (PT + ih) + ' H' + PL + ' Z';
+
+  const fmtK = v => v >= 10000 ? (v/10000).toFixed(1) + '万' : Math.round(v).toLocaleString('en-US');
+  const yTicks = [0, maxV/2, maxV].map(v=>'<line x1="'+PL+'" y1="'+Y(v).toFixed(1)+'" x2="'+(PL+iw)+'" y2="'+Y(v).toFixed(1)+'" stroke="#eef4fa" stroke-width="1"/><text x="'+(PL-5)+'" y="'+(Y(v)+3.4).toFixed(1)+'" text-anchor="end" font-size="9" fill="#a9bccd">'+fmtK(v)+'</text>').join('');
+
+  const yearIdx = [];
+  seq.forEach((ym,i)=>{ if(ym.slice(5,7) === '01') yearIdx.push(i); });
+  const xTicks = yearIdx.map(i=>'<text x="'+(X(i)+2).toFixed(1)+'" y="'+(H-8)+'" text-anchor="middle" font-size="9" fill="#a9bccd">'+seq[i].slice(0,4)+'</text>').join('');
+
+  // 分段（连续相同的月供算一段）
+  const segs = [];
+  let st = 0;
+  for(let i = 1; i <= n; i++){
+    if(i === n || Math.abs(vals[i] - vals[st]) > 2){ segs.push({from: st, to: i-1, v: vals[st]}); st = i; }
+  }
+  const segLabels = segs.map((sg,si)=>{
+    const span = X(sg.to + 1) - X(sg.from);
+    const last = si === segs.length - 1;
+    if(span < 20 && !last) return '';
+    const cx = last ? X(sg.to + 1) - 2 : (X(sg.from) + X(sg.to + 1)) / 2;
+    const top = Math.abs(sg.v - maxV) < 0.005;
+    const ty = top ? Y(sg.v) + 13 : Y(sg.v) - 8;
+    return '<text x="'+cx.toFixed(1)+'" y="'+ty.toFixed(1)+'" text-anchor="'+(last?'end':'middle')+'" font-size="8.8" fill="#2f74d8" font-weight="700" stroke="#fff" stroke-width="2.7" paint-order="stroke" stroke-linejoin="round">'+fmtK(sg.v)+'</text>';
+  }).join('');
+
+  // 变化点日期（挤在一起的点合并成一个标签）
+  const groups = [];
+  segs.slice(1).forEach(sg=>{
+    const x = X(sg.from), t = seq[sg.from].slice(2).replace('-', '.');
+    const g = groups[groups.length - 1];
+    if(g && x - g.lastX < 26){ g.items.push(t); g.lastX = x; }
+    else groups.push({x, lastX: x, items: [t]});
+  });
+  const mk = todayStr().slice(0,7);
+  const dateLabels = groups.map(g=>{
+    const items = g.items.filter(t => ('20' + t.slice(0,2) + '-' + t.slice(3)) >= mk);
+    if(!items.length) return '';
+    const txt = items.join('/');
+    return '<text x="'+g.x.toFixed(1)+'" y="'+(PT-8)+'" font-size="'+(items.length > 1 ? 7.4 : 8)+'" fill="#9fb3c6" text-anchor="'+(items.length > 1 ? 'start' : 'middle')+'">'+txt+'</text>';
+  }).join('');
+
+  const marks = segs.slice(1).map((sg,si)=>{
+    const x = X(sg.from);
+    const up = sg.v > segs[si].v;
+    const col = up ? '#e0913a' : '#2fae95';
+    return '<line x1="'+x.toFixed(1)+'" y1="'+PT+'" x2="'+x.toFixed(1)+'" y2="'+(PT+ih)+'" stroke="#d8e8f7" stroke-width="1" stroke-dasharray="2.5 3"/>'+
+      '<circle cx="'+x.toFixed(1)+'" cy="'+Y(sg.v).toFixed(1)+'" r="3.2" fill="#fff" stroke="'+col+'" stroke-width="1.9"/>'+
+      '<circle cx="'+x.toFixed(1)+'" cy="'+Y(segs[si].v).toFixed(1)+'" r="3.2" fill="#fff" stroke="'+col+'" stroke-width="1.9"/>';
+  }).join('');
+
+  $('#trendChart').innerHTML =
+    '<svg viewBox="0 0 '+W+' '+H+'" width="100%" height="auto" style="display:block">'+
+      '<defs><linearGradient id="gTrend" x1="0" y1="0" x2="0" y2="1">'+
+        '<stop offset="0%" stop-color="#3ba8ff" stop-opacity=".26"/><stop offset="100%" stop-color="#3ba8ff" stop-opacity="0"/>'+
+      '</linearGradient></defs>'+
+      yTicks + xTicks +
+      '<path d="'+area+'" fill="url(#gTrend)"/>'+
+      '<path d="'+d+'" fill="none" stroke="#2f74d8" stroke-width="1.8" stroke-linejoin="round"/>'+
+      marks + dateLabels + segLabels +
+    '</svg>';
+
+  const mon = ym => Number(ym.slice(5,7));
+  const nowYm = todayStr().slice(0,7);
+  let ni = seq.indexOf(nowYm);
+  if(ni < 0){ for(let i = seq.length-1; i >= 0; i--){ if(seq[i] <= nowYm){ ni = i; break; } } }
+  const nowV = ni >= 0 ? vals[ni] : 0;
+  $('#trendHint').textContent = '现在每月 ¥' + Math.round(nowV).toLocaleString('en-US') + ' · 共 ' + segs.length + ' 档';
+
+  const tiers = segs.map((sg,si)=>{
+    const recsM = byMonth[seq[sg.from]] || [];
+    const prevCards = new Set(((byMonth[seq[sg.from-1]] || []).map(r=>r.card)));
+    const added = recsM.filter(r=>!prevCards.has(r.card) && sg.from > 0);
+    const ds = (added.length ? added : recsM).map(r=>r.date).sort();
+    const when = ds.length ? ds[0] : (seq[sg.from] + '-01');
+    const prev = si ? segs[si-1].v : sg.v;
+    return { when, v: sg.v, up: sg.v > prev + 0.005, down: sg.v < prev - 0.005, first: si === 0 };
+  });
+  const nodeHTML = t => {
+    const col = t.first ? '#9fb3c6' : (t.up ? '#e0913a' : (t.down ? '#2fae95' : '#9fb3c6'));
+    const past = t.when.slice(0,7) < nowYm;
+    return '<div class="tnode'+(past?' past':'')+'"><i style="background:'+col+'"></i>'+
+      '<b>'+t.when+'</b>'+(past ? '<span class="past-tag">已过</span>' : '')+'<span>月供</span>'+
+      '<span class="amt2">¥'+Math.round(t.v).toLocaleString('en-US')+'</span></div>';
+  };
+  const pastT = tiers.filter(t=>t.when.slice(0,7) < nowYm);
+  const futT = tiers.filter(t=>t.when.slice(0,7) >= nowYm);
+  let html = futT.map(nodeHTML).join('');
+  if(pastT.length){
+    const from = pastT[0].when.slice(0,7).replace('-','.'), to = pastT[pastT.length-1].when.slice(0,7).replace('-','.');
+    html += '<button class="past-toggle" id="pastTgl">'+(state.showPast
+      ? '收起已过的 '+pastT.length+' 档 <b>▴</b>'
+      : '已过 '+pastT.length+' 档（'+from+' ~ '+to+'）<b> 点开看 ▾</b>')+'</button>'+
+      (state.showPast ? pastT.map(nodeHTML).join('') : '');
+  }
+  $('#trendNodes').innerHTML = html;
+}
+
+/* ================= 渲染：看板 ================= */
+function bankCardHTML(c, slim){
+  const st = cardStat(c);
+  return '<div class="bank-card' + (slim?' slim':'') + '" data-bank="'+c+'">'+
+    '<div class="bc-name">'+c+'</div>'+
+    '<div class="bc-amt">'+money0(st.left)+'</div>'+
+    '<div class="bc-label">待还款金额</div>'+
+    '<div class="bc-bar"><i style="width:'+(st.pct*100).toFixed(1)+'%"></i></div>'+
+    '<div class="bc-meta">已还款 '+st.done+'/'+st.total+' 期 · 原计划本金 '+money0(st.principal)+'</div>'+
+    '<div class="bc-meta">计划利息：'+(st.interest ? num0(st.interest) : '免息')+'</div>'+
+    (slim ? '<div class="bc-go">看还款明细<span>'+st.done+'/'+st.total+' ›</span></div>' : '')+
+    '</div>';
+}
+function renderBoard(){
+  $('#bankCards').innerHTML = CARDS.map(c=>bankCardHTML(c, true)).join('');
+}
+
+/* ================= 渲染：银行明细 ================= */
+function cardFacts(c){
+  const rs = state.records.filter(r=>r.card===c);
+  const cnt = {};
+  rs.forEach(r=>{ const k = Math.round(r.amount*100)/100; cnt[k] = (cnt[k]||0)+1; });
+  let amt = 0, best = -1;
+  Object.keys(cnt).forEach(k=>{ if(cnt[k] > best){ best = cnt[k]; amt = Number(k); } });
+  const days = {};
+  rs.forEach(r=>{ const d = Number(r.date.slice(8,10)); days[d] = (days[d]||0)+1; });
+  let day = 1, bd = -1;
+  Object.keys(days).forEach(k=>{ if(days[k] > bd){ bd = days[k]; day = Number(k); } });
+  return { amt, day };
+}
+function renderBank(){
+  const c = state.bank;
+  if(!c){ $('#bkBody').innerHTML = ''; return; }
+  const st = cardStat(c);
+  const f = cardFacts(c);
+  const s = stats();
+  const rs = state.records.filter(r=>r.card===c).sort((a,b)=>a.date.localeCompare(b.date));
+  const unpaid = rs.filter(r=>r.status !== '已还');
+  const paid = rs.filter(r=>r.status === '已还').reverse();
+  const sum = a => a.reduce((x,r)=>x+r.amount,0);
+
+  const mkRow = (r, isPaid) => {
+    const d = parseDate(r.date);
+    const overdue = !isPaid && r.date <= s.today;
+    const tip = isPaid ? '已还' : (overdue ? '<span style="color:#d97706">已逾期 '+daysOver(r.date)+' 天</span>' : (d.getMonth()+1)+'月'+d.getDate()+'日');
+    return '<div class="bkrow'+(isPaid?' ok':'')+'"><i class="bk-dot"></i>'+
+      '<div class="bk-main"><b>第'+r.period+'期 · '+tip+'</b><span>'+r.date+'</span></div>'+
+      '<div class="bk-r"><b>'+money(r.amount)+'</b>'+
+      '<button class="btn tiny'+(isPaid?' ghost':'')+'" data-pay="'+c+'|'+r.date+'">'+(isPaid?'撤回':'还了')+'</button></div></div>';
+  };
+
+  const paidShow = state.showAllPaid ? paid : paid.slice(0, 6);
+  $('#bkBody').innerHTML =
+    '<div class="bk-hero">'+
+      '<div class="t">'+c+' · 待还款金额</div>'+
+      '<div class="v">'+money0(st.left)+'</div>'+
+      '<div class="h-bar"><i style="width:'+(st.pct*100).toFixed(1)+'%"></i></div>'+
+      '<div class="h-legend"><span>已还款 '+st.done+'/'+st.total+' 期</span><span>未还 '+unpaid.length+' 期</span></div>'+
+      '<div class="g2">'+
+        '<div><span>每期金额</span><b>'+money(f.amt)+'</b></div>'+
+        '<div><span>每月扣款日</span><b>'+f.day+' 号</b></div>'+
+        '<div><span>原计划本金</span><b>'+money0(st.principal)+'</b></div>'+
+        '<div><span>计划利息</span><b>'+(st.interest ? money0(st.interest) : '免息')+'</b></div>'+
+      '</div>'+
+      '<button class="hero-edit" data-editcard="'+c+'">修改每月金额和扣款日</button>'+
+      ((CARD_META[c] && CARD_META[c].interest > 0) ? '<button class="hero-edit settle" data-settle="'+c+'">提前结清试算 · 能省多少利息</button>' : '')+
+    '</div>'+
+    '<div class="sec"><h2>未还 '+unpaid.length+' 期</h2><em>合计 '+money0(sum(unpaid))+'</em></div>'+
+    '<div class="card">'+(unpaid.length ? unpaid.map(r=>mkRow(r,false)).join('') : '<div class="empty">这张卡已结清 🎉</div>')+'</div>'+
+    '<div class="sec"><h2>已还 '+paid.length+' 期</h2><em>合计 '+money0(sum(paid))+'</em></div>'+
+    '<div class="card">'+(paidShow.length ? paidShow.map(r=>mkRow(r,true)).join('') : '<div class="empty">还没有还款记录</div>')+
+      (paid.length > 6 ? '<button class="more-paid" id="morePaid">'+(state.showAllPaid ? '收起，只看最近 6 期' : '展开全部 ' + paid.length + ' 期')+'</button>' : '')+'</div>';
+}
+
+/* ================= 渲染：明细 ================= */
+function renderYearSelect(){
+  const btn = $('#yearBtn'), box = $('#yearOpts');
+  if(!btn || !box) return;
+  const ys = [...new Set(state.records.map(r=>r.date.slice(0,4)))].sort();
+  const cur = state.year || 'all';
+  btn.innerHTML = (cur === 'all' ? '全部年份' : cur + ' 年') + ' <i></i>';
+  const cnt = y => state.records.filter(r=>y === 'all' || r.date.slice(0,4) === y).length;
+  box.innerHTML = ['all'].concat(ys).map(y=>
+    '<button class="yopt'+(y === cur ? ' on' : '')+'" data-year="'+y+'">'+(y === 'all' ? '全部年份' : y + ' 年')+'<b>'+cnt(y)+' 期</b></button>'
+  ).join('');
+}
+$('#trendNodes').addEventListener('click', e=>{
+  if(e.target.closest('#pastTgl')){ state.showPast = !state.showPast; renderTrend(); }
+});
+$('#cardFilters').addEventListener('click', e=>{
+  const b = e.target.closest('[data-fcard]');
+  if(!b) return;
+  state.card = b.dataset.fcard;
+  renderList();
+});
+$('#yearBtn').addEventListener('click', ()=> $('#yearMask').classList.add('show'));
+$('#yearClose').addEventListener('click', ()=> $('#yearMask').classList.remove('show'));
+$('#yearMask').addEventListener('click', e=>{ if(e.target.id === 'yearMask') $('#yearMask').classList.remove('show'); });
+$('#yearOpts').addEventListener('click', e=>{
+  const b = e.target.closest('[data-year]');
+  if(!b) return;
+  state.year = b.dataset.year;
+  renderYearSelect(); renderList();
+  $('#yearMask').classList.remove('show');
+});
+function renderCardChips(){
+  const box = $('#cardFilters');
+  if(!box) return;
+  const cards = ['全部'].concat([...new Set(state.records.map(r=>r.card))]);
+  box.innerHTML = cards.map(c=>{
+    let pool = state.records.filter(r=>c === '全部' || r.card === c);
+    if(state.year && state.year !== 'all') pool = pool.filter(r=>r.date.slice(0,4) === state.year);
+    if(state.filter === 'unpaid') pool = pool.filter(r=>r.status !== '已还');
+    if(state.filter === 'paid') pool = pool.filter(r=>r.status === '已还');
+    const on = (state.card || '全部') === c;
+    return '<button class="fchip'+(on?' on':'')+'" data-fcard="'+c+'">'+c.replace('银行','')+'<i>'+pool.length+'</i></button>';
+  }).join('');
+}
+function renderList(){
+  const f = state.filter;
+  let arr = state.records.slice();
+  if(state.year && state.year !== 'all') arr = arr.filter(r=>r.date.slice(0,4) === state.year);
+  if(state.card && state.card !== '全部') arr = arr.filter(r=>r.card === state.card);
+  if(f === 'unpaid') arr = arr.filter(r=>r.status!=='已还').sort((a,b)=>a.date.localeCompare(b.date));
+  else if(f === 'paid') arr = arr.filter(r=>r.status==='已还').sort((a,b)=>b.date.localeCompare(a.date));
+  else arr = arr.sort((a,b)=>a.date.localeCompare(b.date));
+  $('#listBox').innerHTML = arr.length ? arr.map(r=>{
+    const ok = r.status === '已还';
+    const late = !ok && r.date < todayStr();
+    return '<div class="row"><span class="dot'+(ok?' ok':'')+'"></span><div class="rmain"><b>'+r.card+' · 第'+r.period+'期</b>'+
+      '<span>'+r.date+' · '+(ok?'已还':(late?'<b style="color:#d97706;font-weight:600">逾期 '+daysOver(r.date)+' 天</b>':'待还'))+'</span></div><b class="amt" style="font-size:13px">'+money(r.amount)+'</b>'+
+      '<button class="btn'+(ok?' ghost':'')+'" data-pay="'+r.card+'|'+r.date+'" style="margin-left:8px">'+(ok?'撤销':'还了')+'</button></div>';
+  }).join('') : '<div class="empty">没有记录</div>';
+  renderCardChips();
+  const sumA = arr.reduce((x,r)=>x+r.amount,0);
+  const ytxt = (state.year && state.year !== 'all') ? state.year + ' 年' : '全部年份';
+  const ftxt = f === 'unpaid' ? '未还' : (f === 'paid' ? '已还' : '全部');
+  const ctxt = (state.card && state.card !== '全部') ? ' · ' + state.card.replace('银行','') : '';
+  $('#listSum').innerHTML = '<span>' + ytxt + ' · ' + ftxt + ctxt + ' ' + arr.length + ' 笔</span><b>合计 ' + money0(sumA) + '</b>';
+}
+
+function renderCounts(){
+  const s = stats();
+  $('#cUnpaid').textContent = '(' + s.unpaidCount + ')';
+  $('#cPaid').textContent = '(' + s.paidCount + ')';
+  $('#mineTotal').textContent = state.records.length + ' 条';
+  $('#mineUpd').textContent = new Date(state.updated || Date.now()).toLocaleString('zh-CN',{hour12:false}).slice(0,16);
+}
+
+/* ================= 交互 ================= */
+let pendingKey = null;
+function openConfirm(key){
+  const [card, date] = key.split('|');
+  const rec = state.records.find(r=>r.card===card && r.date===date);
+  if(!rec) return;
+  const marking = rec.status !== '已还';
+  pendingKey = key;
+  $('#cfTitle').textContent = marking ? '确认这一期已还？' : '撤销这笔已还？';
+  $('#cfSub').textContent = marking
+    ? '确认后会从待还里扣掉并自动保存，随时可以撤销。'
+    : '撤销后这笔会重新回到待还清单。';
+  $('#cfCard').textContent = card;
+  $('#cfPeriod').textContent = '第 ' + rec.period + ' 期';
+  $('#cfDate').textContent = rec.date;
+  $('#cfAmount').textContent = money(rec.amount);
+  $('#cfOk').textContent = marking ? '确认已还' : '确认撤销';
+  $('#cfOk').className = 'ok' + (marking ? '' : ' danger');
+  $('#mask').classList.add('show');
+}
+/* ---------- 分卡统一修改 ---------- */
+function cardProfile(c){
+  const rs = state.records.filter(r=>r.card===c);
+  const amt = {};
+  rs.forEach(r=>{ amt[r.amount] = (amt[r.amount]||0) + 1; });
+  const monthly = rs.length ? Number(Object.keys(amt).sort((a,b)=>amt[b]-amt[a])[0]) : 0;
+  const dd = {};
+  rs.forEach(r=>{ const d = Number(r.date.slice(8,10)); dd[d] = (dd[d]||0) + 1; });
+  const day = rs.length ? Number(Object.keys(dd).sort((a,b)=>dd[b]-dd[a])[0]) : 1;
+  return { monthly, day, total: rs.length, unpaid: rs.filter(r=>r.status!=='已还').length };
+}
+function renderCardSet(){
+  const box = $('#cardSetList');
+  if(!box) return;
+  box.innerHTML = CARDS.map(c=>{
+    const p = cardProfile(c);
+    return '<div class="set-row" data-card="'+c+'">'+
+      '<div class="set-main"><b>'+c+'</b><span>共 '+p.total+' 期 · 未还 '+p.unpaid+' 期</span></div>'+
+      '<div class="set-val">¥'+p.monthly.toFixed(2)+'<i>每月 '+p.day+' 号</i></div>'+
+      '<span class="chev">›</span></div>';
+  }).join('') + '<div style="font-size:11px;color:#96a5b8;padding-top:6px">点任意一张卡，统一改每期金额和扣款日</div>';
+}
+
+let curCard = null;
+function openCardSet(c){
+  const p = cardProfile(c);
+  curCard = c;
+  $('#csTitle').textContent = c + ' 统一修改';
+  $('#csSub').textContent = '这家银行共 ' + p.total + ' 期，未还 ' + p.unpaid + ' 期。只改未还期次，已还的历史记录不动。';
+  $('#csAmount').value = p.monthly;
+  $('#csDay').value = p.day;
+  updateCardCount();
+  $('#csErr').classList.remove('show');
+  $('#cardMask').classList.add('show');
+}
+function updateCardCount(){
+  if(!curCard) return;
+  const n = state.records.filter(r=>r.card===curCard && r.status!=='已还').length;
+  $('#csCount').textContent = n + ' 期';
+}
+function closeCardSet(){
+  $('#cardMask').classList.remove('show');
+  curCard = null;
+}
+$('#csCancel').addEventListener('click', closeCardSet);
+$('#cardMask').addEventListener('click', e=>{ if(e.target.id === 'cardMask') closeCardSet(); });
+document.addEventListener('keydown', e=>{ if(e.key === 'Escape' && $('#cardMask').classList.contains('show')) closeCardSet(); });
+$('#csSave').addEventListener('click', ()=>{
+  if(!curCard) return;
+  const amount = parseFloat($('#csAmount').value);
+  const day = parseInt($('#csDay').value, 10);
+  if(!(amount > 0) || !(day >= 1 && day <= 31)){ $('#csErr').classList.add('show'); return; }
+  const money2 = Math.round(amount*100)/100;
+  let n = 0;
+  state.records.forEach(r=>{
+    if(r.card !== curCard) return;
+    if(r.status === '已还') return;
+    const p = r.date.split('-').map(Number);
+    const dim = new Date(p[0], p[1], 0).getDate();
+    r.date = p[0] + '-' + String(p[1]).padStart(2,'0') + '-' + String(Math.min(day, dim)).padStart(2,'0');
+    r.amount = money2;
+    n++;
+  });
+  renumber();
+  save();
+  closeCardSet();
+  toast(curCard + '：已更新 ' + n + ' 期');
+  renderAll();
+});
+document.addEventListener('click', e=>{
+  const row = e.target.closest('[data-card]');
+  if(row){ openCardSet(row.getAttribute('data-card')); }
+});
+
+function closeConfirm(){
+  $('#mask').classList.remove('show');
+  pendingKey = null;
+}
+$('#cfCancel').addEventListener('click', closeConfirm);
+$('#mask').addEventListener('click', e=>{ if(e.target.id === 'mask') closeConfirm(); });
+$('#cfOk').addEventListener('click', ()=>{
+  const k = pendingKey;
+  closeConfirm();
+  if(k) togglePaid(k);
+});
+document.addEventListener('keydown', e=>{ if(e.key === 'Escape' && pendingKey) closeConfirm(); });
+
+function togglePaid(key){
+  const [card, date] = key.split('|');
+  const rec = state.records.find(r=>r.card===card && r.date===date);
+  if(!rec) return;
+  rec.status = rec.status === '已还' ? '未还' : '已还';
+  save();
+  toast(rec.status === '已还' ? card + ' ' + mdOf(date) + ' 已记账' : '已撤回');
+  renderAll();
+}
+function renderAll(){
+  renderHome(); renderTrend(); renderBoard(); renderYearSelect(); renderList(); renderCounts(); renderCardSet(); if(state.bank) renderBank();
+}
+document.addEventListener('click', e=>{
+  const bk = e.target.closest('[data-bank]');
+  if(bk){ openBank(bk.getAttribute('data-bank')); return; }
+  const ed = e.target.closest('[data-editcard]');
+  if(ed){ openCardSet(ed.getAttribute('data-editcard')); return; }
+  const pay = e.target.closest('[data-pay]');
+  if(pay){ openConfirm(pay.getAttribute('data-pay')); return; }
+  const gol = e.target.closest('[data-golist]');
+  if(gol){
+    state.filter = 'unpaid'; state.year = 'all'; state.card = '全部';
+    document.querySelectorAll('.fchip[data-f]').forEach(x=>x.classList.toggle('on', x.getAttribute('data-f') === 'unpaid'));
+    renderYearSelect(); renderList(); switchTab('list'); return;
+  }
+  const st2 = e.target.closest('[data-settle]');
+  if(st2){ openSettle(st2.getAttribute('data-settle')); return; }
+  const tab = e.target.closest('.tab');
+  if(tab){ switchTab(tab.getAttribute('data-tab')); return; }
+  const f = e.target.closest('.fchip[data-f]');
+  if(f){ state.filter = f.getAttribute('data-f');
+    document.querySelectorAll('.fchip[data-f]').forEach(x=>x.classList.toggle('on', x===f));
+    renderList(); return; }
+});
+function openBank(c){
+  state.bank = c; state.showAllPaid = false;
+  renderBank();
+  ['home','board','list','mine','bank'].forEach(n=>{
+    $('#view-' + n).classList.toggle('hide', n !== 'bank');
+  });
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on', t.getAttribute('data-tab') === 'board'));
+  window.scrollTo({top:0, behavior:'auto'});
+}
+$('#bkBody').addEventListener('click', e=>{
+  if(e.target.closest('#morePaid')){ state.showAllPaid = !state.showAllPaid; renderBank(); }
+});
+$('#bkBack').addEventListener('click', ()=>{ state.bank = null; switchTab('board'); });
+function switchTab(name){
+  if(name === 'board') state.bank = null;
+  ['home','board','list','mine','bank'].forEach(n=>{
+    $('#view-' + n).classList.toggle('hide', n !== name);
+  });
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on', t.getAttribute('data-tab') === name));
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+$('#btnExport').addEventListener('click', ()=>{
+  const blob = new Blob([JSON.stringify(backupPayload(), null, 0)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = '还款数据-' + todayStr() + '.json';
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 3000);
+  toast('已导出，可发给家人');
+});
+function tableRows(){
+  const rows = [['银行','期次','还款日','金额(元)','状态']];
+  CARDS.forEach(c=>{
+    state.records.filter(r=>r.card===c).sort((a,b)=>a.period-b.period).forEach(r=>{
+      rows.push([c, '第'+r.period+'期', r.date, r.amount.toFixed(2), r.status]);
+    });
+  });
+  const s = stats();
+  rows.push(['合计', '', '', s.total.toFixed(2), '已还 ' + s.paidCount + ' 期 / 未还 ' + s.unpaidCount + ' 期']);
+  return rows;
+}
+function tableTsv(){
+  return tableRows().map(r=>r.join('\t')).join('\n');
+}
+function tableCsv(){
+  return '\ufeff' + tableRows().map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n');
+}
+$('#btnCsv').addEventListener('click', ()=>{
+  $('#csvBox').value = tableTsv();
+  $('#csvMask').classList.add('show');
+});
+$('#csvClose').addEventListener('click', ()=>$('#csvMask').classList.remove('show'));
+$('#csvMask').addEventListener('click', e=>{ if(e.target.id === 'csvMask') $('#csvMask').classList.remove('show'); });
+$('#csvCopy').addEventListener('click', ()=>{
+  const box = $('#csvBox');
+  box.focus(); box.select(); box.setSelectionRange(0, box.value.length);
+  let ok = false;
+  try{ ok = document.execCommand('copy'); }catch(e){}
+  if(!ok && navigator.clipboard){ navigator.clipboard.writeText(box.value).then(()=>toast('已复制，可粘到 Excel')).catch(()=>toast('请长按文本框手动复制')); return; }
+  toast(ok ? '已复制，可粘到 Excel' : '请长按文本框手动复制');
+});
+$('#csvDl').addEventListener('click', ()=>{
+  const blob = new Blob([tableCsv()], {type:'text/csv;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = '还款明细-' + todayStr() + '.csv';
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 3000);
+  toast('已导出 CSV');
+});
+
+function backupPayload(){
+  return {app: '还款管家', version: APP_VERSION, exported: (()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'T'+p(d.getHours())+':'+p(d.getMinutes());})(), updated: state.updated, records: state.records};
+}
+function backupText(){
+  return JSON.stringify(backupPayload());
+}
+$('#btnCopy').addEventListener('click', ()=>{
+  const txt = backupText();
+  $('#jsonBox').value = txt;
+  $('#jsonMask').classList.add('show');
+  const box = $('#jsonBox');
+  try{
+    box.select(); box.setSelectionRange(0, txt.length);
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(()=>toast('已复制，去粘贴保存吧')).catch(()=>{});
+    }
+  }catch(e){}
+});
+$('#jsonCopy').addEventListener('click', ()=>{
+  const box = $('#jsonBox');
+  box.focus(); box.select(); box.setSelectionRange(0, box.value.length);
+  let ok = false;
+  try{ ok = document.execCommand('copy'); }catch(e){}
+  if(!ok && navigator.clipboard){ navigator.clipboard.writeText(box.value).then(()=>toast('已复制')).catch(()=>toast('请长按文本框手动复制')); return; }
+  toast(ok ? '已复制' : '请长按文本框手动复制');
+});
+$('#jsonClose').addEventListener('click', ()=>$('#jsonMask').classList.remove('show'));
+$('#jsonMask').addEventListener('click', e=>{ if(e.target.id === 'jsonMask') $('#jsonMask').classList.remove('show'); });
+
+let pendingImport = null;
+$('#impCancel').addEventListener('click', ()=>{ pendingImport = null; $('#impMask').classList.remove('show'); $('#fileInput').value = ''; });
+$('#impOk').addEventListener('click', ()=>{
+  if(!pendingImport) return;
+  state.records = pendingImport.records; renumber(); state.year = 'all'; state.card = '全部'; state.filter = 'unpaid'; save(); renderAll();
+  toast('已导入 ' + pendingImport.records.length + ' 条记录');
+  pendingImport = null; $('#impMask').classList.remove('show'); $('#fileInput').value = '';
+});
+$('#btnImport').addEventListener('click', ()=>$('#fileInput').click());
+$('#fileInput').addEventListener('change', e=>{
+  const file = e.target.files[0]; if(!file) return;
+  const fr = new FileReader();
+  fr.onload = () => {
+    try{
+      const d = JSON.parse(fr.result);
+      if(!d || !Array.isArray(d.records)) throw new Error('bad');
+      pendingImport = d;
+      $('#impName').textContent = file.name;
+      $('#impCount').textContent = d.records.length + ' 条' + (d.version ? ' · v' + d.version : '');
+      $('#impTime').textContent = d.exported ? String(d.exported).replace('T',' ').slice(0,16) : '文件里没写';
+      $('#impMask').classList.add('show');
+    }catch(err){ toast('文件格式不对'); }
+  };
+  fr.readAsText(file);
+});
+$('#btnReset').addEventListener('click', ()=>{
+  if(!confirm('恢复成最初的还款数据？你的改动会丢失。')) return;
+  state.records = SEED.map(r=>({...r})); renumber(); state.year = 'all'; state.card = '全部'; state.filter = 'unpaid'; save(); renderAll(); toast('已恢复初始数据');
+});
+
+/* ---------- 提前结清试算 ---------- */
+function settleInfo(c){
+  const rs = state.records.filter(r=>r.card===c);
+  const meta = CARD_META[c] || { principal:0, interest:0 };
+  const total = rs.length || 1;
+  const unpaid = rs.filter(r=>r.status !== '已还').sort((a,b)=>a.date.localeCompare(b.date));
+  const perP = meta.principal / total, perI = meta.interest / total;
+  return { leftP: perP * unpaid.length, leftI: perI * unpaid.length, months: unpaid.length,
+           end: unpaid.length ? unpaid[unpaid.length-1].date : '—', total };
+}
+let settleCard = null;
+function openSettle(c){
+  const s = settleInfo(c);
+  settleCard = c;
+  $('#stTitle').textContent = c + ' · 提前结清试算';
+  $('#stSub').textContent = '一次性结清能省下剩余利息。金额是按协商方案估算的，实际以银行结清单为准。';
+  $('#stNeed').innerHTML = money0(s.leftP) + '<span>现在一次性结清约需（剩余本金估算）</span>';
+  $('#stSave').textContent = '省 ' + money0(s.leftI);
+  $('#stEndDate').textContent = s.end === '—' ? '已结清' : (s.end.slice(0,4) + '年' + Number(s.end.slice(5,7)) + '月 · 还剩 ' + s.months + ' 期');
+  $('#stNote').textContent = '口径：把协商本金与利息按月平均分摊到 ' + s.total + ' 期估算；银行实际结清金额可能略有出入，以结清单为准。';
+  $('#settleMask').classList.add('show');
+}
+function closeSettle(){ $('#settleMask').classList.remove('show'); }
+$('#stClose').addEventListener('click', closeSettle);
+$('#settleMask').addEventListener('click', e=>{ if(e.target.id === 'settleMask') closeSettle(); });
+document.addEventListener('keydown', e=>{ if(e.key === 'Escape' && $('#settleMask').classList.contains('show')) closeSettle(); });
+$('#stOk').addEventListener('click', ()=>{
+  if(!settleCard) return;
+  const txt = settleInfo(settleCard).leftP.toFixed(2);
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(()=>toast('已复制 ¥' + txt)).catch(()=>toast('金额 ¥' + txt));
+  }else{ toast('金额 ¥' + txt); }
+});
+
+/* ================= 启动 ================= */
+load();
+renderAll();
+</script>
+</body>
+</html>
