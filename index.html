@@ -233,7 +233,7 @@ body:after{width:330px;height:330px;right:-140px;top:150px;background:radial-gra
   <div class="top">
     <div class="brand">
       <div class="logo">还</div>
-      <div><b>还款管家<i class="ver">v2.4</i></b><span>5 张信用卡 · 协商分期</span></div>
+      <div><b>还款管家<i class="ver">v2.5</i></b><span>5 张信用卡 · 协商分期</span></div>
     </div>
     <div class="pill" id="statusPill">数据在本机</div>
   </div>
@@ -317,7 +317,28 @@ body:after{width:330px;height:330px;right:-140px;top:150px;background:radial-gra
       <div class="mine-item"><span>数据存储</span><em>保存在本机浏览器</em></div>
       <div class="mine-item"><span>记录总数</span><em id="mineTotal">—</em></div>
       <div class="mine-item"><span>最近更新</span><em id="mineUpd">—</em></div>
-      <div class="mine-item"><span>当前版本</span><em>v2.4</em></div>
+      <div class="mine-item"><span>当前版本</span><em>v2.5</em></div>
+    </div>
+    <div class="sec"><h2>云同步</h2><em>手机 ↔ 电脑</em></div>
+    <div class="card">
+      <p id="syncTip" style="font-size:12px;color:#7b8ca3;margin:0 0 12px;line-height:1.7">开启后，手机上把某期点成「还了」，电脑打开就是同一个状态，反过来也一样。数据存在你自己 GitHub 账号里的私密 Gist，不经过第三方服务器。</p>
+      <div id="syncOff">
+        <input id="syncToken" type="password" placeholder="粘贴 GitHub 令牌，或另一台设备给的同步码" style="width:100%;border:1px solid #e2ecf7;background:#f7fbff;border-radius:12px;padding:11px 12px;font-size:12px;color:#2f4559;outline:none">
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:11px">
+          <button class="ghost-btn" id="btnSyncConnect">连接并同步</button>
+        </div>
+        <p style="font-size:11px;color:#95a6ba;margin:10px 0 0;line-height:1.7">令牌怎么来：GitHub → Settings → Developer settings → Personal access tokens (classic) → 只勾 <b>gist</b> → 生成后复制。令牌只存在这台设备的浏览器里。</p>
+      </div>
+      <div id="syncOn" class="hide">
+        <div class="mine-item"><span>云端空间</span><em id="syncGist">—</em></div>
+        <div class="mine-item"><span>最近同步</span><em id="syncTime">—</em></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:11px">
+          <button class="ghost-btn" id="btnSyncPull">用云端覆盖本机</button>
+          <button class="ghost-btn" id="btnSyncPushNow">推送本机数据</button>
+          <button class="ghost-btn" id="btnSyncCode">复制同步码</button>
+          <button class="ghost-btn danger" id="btnSyncStop">断开</button>
+        </div>
+      </div>
     </div>
     <div class="sec"><h2>数据备份 / 家庭共用</h2><em>换设备、给家人同步用</em></div>
     <div class="card">
@@ -444,7 +465,7 @@ const CARD_META = {
   '工商银行': { principal: 18815.90, interest: 3324.37 }
 };
 
-const APP_VERSION = '2.4';
+const APP_VERSION = '2.5';
 let state = { showPast: false, showAllPaid: false, records: [], updated: null, filter: 'unpaid', year: 'all', card: '全部', calCursor: null, calDay: null };
 
 /* 期数：每张卡按还款日从早到晚，第 1 期是最早的那个月 */
@@ -471,6 +492,7 @@ function load(){
 function save(){
   state.updated = Date.now();
   try{ localStorage.setItem(KEY, JSON.stringify({records: state.records, updated: state.updated})); }catch(e){}
+  try{ if(typeof syncAutoPush === 'function') syncAutoPush(); }catch(e){}
 }
 
 /* ================= 工具 ================= */
@@ -1186,6 +1208,130 @@ $('#stOk').addEventListener('click', ()=>{
 /* ================= 启动 ================= */
 load();
 renderAll();
+
+/* ================= 云同步（GitHub Gist） ================= */
+const SYNC_KEY = 'repay-guanjia-sync', SYNC_FILE = 'repay-guanjia.json';
+let syncCfg = { token:'', gistId:'', lastSync:0 };
+try{ const s0 = localStorage.getItem(SYNC_KEY); if(s0) syncCfg = Object.assign(syncCfg, JSON.parse(s0)); }catch(e){}
+let syncTimer = null, syncBusy = false, syncMute = false;
+
+const fmtTime = t => { if(!t) return '—'; const d = new Date(t), p = n => String(n).padStart(2,'0');
+  return (d.getMonth()+1) + '月' + d.getDate() + '日 ' + p(d.getHours()) + ':' + p(d.getMinutes()); };
+function syncSaveCfg(){ try{ localStorage.setItem(SYNC_KEY, JSON.stringify(syncCfg)); }catch(e){} }
+function syncReady(){ return !!(syncCfg.token && syncCfg.gistId); }
+function syncHdr(){ return { 'Authorization':'Bearer ' + syncCfg.token, 'Accept':'application/vnd.github+json', 'Content-Type':'application/json' }; }
+function syncPayload(){ return JSON.stringify({ app:'还款管家', version:APP_VERSION, updated:state.updated, records:state.records }); }
+async function syncApi(method, path, body){
+  const r = await fetch('https://api.github.com' + path, { method, headers: syncHdr(), body: body ? JSON.stringify(body) : undefined });
+  const txt = await r.text(); let d = null; try{ d = txt ? JSON.parse(txt) : null; }catch(e){}
+  if(!r.ok) throw new Error((d && d.message) || ('HTTP ' + r.status));
+  return d;
+}
+function syncRender(){
+  const on = $('#syncOn'), off = $('#syncOff'); if(!on || !off) return;
+  on.classList.toggle('hide', !syncReady());
+  off.classList.toggle('hide', syncReady());
+  if(syncReady()){
+    $('#syncGist').textContent = '私密 Gist ' + syncCfg.gistId.slice(0,8) + '…';
+    $('#syncTime').textContent = syncCfg.lastSync ? fmtTime(syncCfg.lastSync) : '尚未同步';
+  }
+}
+async function syncPush(silent){
+  if(!syncReady() || syncBusy || syncMute) return false;
+  syncBusy = true;
+  try{
+    await syncApi('PATCH', '/gists/' + syncCfg.gistId, { files:{ [SYNC_FILE]: { content: syncPayload() } } });
+    syncCfg.lastSync = Date.now(); syncSaveCfg(); syncRender();
+    return true;
+  }catch(e){ if(!silent) toast('同步失败：' + e.message); return false; }
+  finally{ syncBusy = false; }
+}
+function syncAutoPush(){
+  if(!syncReady() || syncMute) return;
+  clearTimeout(syncTimer);
+  syncTimer = setTimeout(()=>{ syncPush(true); }, 1500);
+}
+async function syncFetchRemote(){
+  const d = await syncApi('GET', '/gists/' + syncCfg.gistId);
+  const f = d && d.files && d.files[SYNC_FILE];
+  if(!f) throw new Error('云端还没有数据文件');
+  let c = f.content;
+  if(!c && f.raw_url){ const r = await fetch(f.raw_url); c = await r.text(); }
+  const j = JSON.parse(c);
+  if(!j || !Array.isArray(j.records) || !j.records.length) throw new Error('云端数据格式不对');
+  return j;
+}
+async function syncApplyRemote(j){
+  syncMute = true;
+  state.records = j.records.map(r => ({...r}));
+  state.updated = j.updated || Date.now();
+  renumber();
+  state.year = 'all'; state.card = '全部'; state.filter = 'unpaid';
+  renderAll(); save();
+  syncMute = false;
+  syncCfg.lastSync = Date.now(); syncSaveCfg(); syncRender();
+  const tip = $('#syncTip');
+  if(tip) tip.textContent = '已从云端拉取最新数据，这台设备和另一台现在是同一份。';
+}
+async function syncConnect(){
+  const el = $('#syncToken');
+  const v = ((el && el.value) || '').trim();
+  if(!v) return toast('先粘贴令牌或同步码');
+  let token = v, gistId = '';
+  if(!/^(gh[pousr]_|github_pat_)/.test(v)){
+    try{ const o = JSON.parse(atob(v)); if(o && o.t){ token = o.t; gistId = o.g || ''; } }catch(e){}
+  }
+  const prev = { token: syncCfg.token, gistId: syncCfg.gistId };
+  syncCfg.token = token; syncCfg.gistId = gistId;
+  try{ await syncApi('GET', '/user'); }
+  catch(e){ syncCfg.token = prev.token; syncCfg.gistId = prev.gistId; toast('令牌无效：' + e.message); return; }
+  try{
+    if(!syncCfg.gistId){
+      const d = await syncApi('POST', '/gists', { description:'还款管家 · 云同步（私密，别删）', public:false, files:{ [SYNC_FILE]: { content: syncPayload() } } });
+      syncCfg.gistId = d.id;
+    }
+    syncSaveCfg();
+    const j = await syncFetchRemote();
+    if((j.updated || 0) > (state.updated || 0)){
+      if(confirm('云端数据比本机新（' + fmtTime(j.updated) + '）。\n确定 = 用云端覆盖本机；取消 = 把本机推上去。')){
+        await syncApplyRemote(j);
+      }else{ await syncPush(); }
+    }else{
+      await syncPush();
+    }
+    syncRender();
+    if(el) el.value = '';
+    toast('云同步已开启');
+  }catch(e){ toast('同步出错：' + e.message); syncRender(); }
+}
+$('#btnSyncConnect').addEventListener('click', syncConnect);
+$('#btnSyncPull').addEventListener('click', async ()=>{
+  if(!confirm('用云端数据覆盖本机？本机现在的状态会被替换。')) return;
+  try{ const j = await syncFetchRemote(); await syncApplyRemote(j); toast('已拉取云端数据'); }
+  catch(e){ toast('拉取失败：' + e.message); }
+});
+$('#btnSyncPushNow').addEventListener('click', async ()=>{ if(await syncPush()) toast('已推送到云端'); });
+$('#btnSyncCode').addEventListener('click', ()=>{
+  const code = btoa(JSON.stringify({ t: syncCfg.token, g: syncCfg.gistId }));
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(code).then(()=>toast('同步码已复制，发到另一台粘贴即可')).catch(()=>toast('复制失败'));
+  }else{ toast('当前浏览器不支持复制'); }
+});
+$('#btnSyncStop').addEventListener('click', ()=>{
+  if(!confirm('断开云同步？本机数据会保留，令牌从这台设备删除。')) return;
+  syncCfg = { token:'', gistId:'', lastSync:0 }; syncSaveCfg(); syncRender(); toast('已断开云同步');
+});
+syncRender();
+(async ()=>{
+  if(!syncReady()) return;
+  try{
+    const j = await syncFetchRemote();
+    if((j.updated || 0) > (state.updated || 0)){
+      const tip = $('#syncTip');
+      if(tip) tip.innerHTML = '<b style="color:#2b8cff">云端有较新的数据</b>（' + fmtTime(j.updated) + '），点下面的「用云端覆盖本机」拉下来。';
+    }
+  }catch(e){}
+})();
 </script>
 </body>
 </html>
